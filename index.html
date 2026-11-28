@@ -2,10 +2,13 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Boîte à Outils Photo - Image 2000</title>
   <style>
     :root {
-      --bg-card: rgba(18, 20, 26, 0.96);
-      --bg-bar: rgba(0, 0, 0, 0.35);
+      --bg-page: #0b0d12;
+      --bg-card: #12141a;
+      --bg-bar: #090b0f;
       --bg-box: rgba(255, 255, 255, 0.05);
       --bg-input: #0e1015;
       --accent: #f59e0b;
@@ -19,8 +22,9 @@
     }
 
     body.theme-highkey {
-      --bg-card: rgba(250, 251, 253, 0.98);
-      --bg-bar: rgba(241, 245, 249, 0.95);
+      --bg-page: #e2e8f0;
+      --bg-card: #f8fafc;
+      --bg-bar: #f1f5f9;
       --bg-box: #ffffff;
       --bg-input: #f1f5f9;
       --accent: #d97706;
@@ -34,8 +38,9 @@
     }
 
     body.theme-night {
-      --bg-card: rgba(10, 2, 2, 0.98);
-      --bg-bar: rgba(25, 4, 4, 0.9);
+      --bg-page: #040000;
+      --bg-card: #0a0202;
+      --bg-bar: #160303;
       --bg-box: rgba(220, 38, 38, 0.08);
       --bg-input: #070101;
       --accent: #ef4444;
@@ -57,24 +62,39 @@
     }
 
     html, body {
-      background: transparent;
+      background: var(--bg-page);
       color: var(--text-main);
-      padding: 4px;
-      transition: color 0.2s ease;
+      min-height: 100dvh;
+      width: 100%;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .app-shell {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      max-width: 480px;
+      width: 100%;
+      max-width: 540px;
+      min-height: 100dvh;
       margin: 0 auto;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 541px) {
+      body { padding: 14px; }
+      .app-shell {
+        min-height: calc(100dvh - 28px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      }
     }
 
     .top-bar {
-      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -84,9 +104,23 @@
     }
 
     .top-bar h1 {
-      font-size: 0.9rem;
+      font-size: 0.98rem;
       font-weight: 700;
       white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .guide-link {
+      text-decoration: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 99px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
     }
 
     .theme-switch {
@@ -104,8 +138,8 @@
       color: var(--text-muted);
       border: none;
       border-radius: 99px;
-      padding: 4px 7px;
-      font-size: 0.66rem;
+      padding: 5px 8px;
+      font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -115,7 +149,10 @@
       color: var(--accent-contrast);
     }
 
-    #homeView { padding: 14px; }
+    #homeView {
+      padding: 14px;
+      flex: 1;
+    }
 
     .search-box {
       position: relative;
@@ -128,8 +165,8 @@
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 36px 10px 12px;
-      font-size: 0.88rem;
+      padding: 11px 38px 11px 14px;
+      font-size: 0.95rem;
       outline: none;
     }
 
@@ -144,27 +181,29 @@
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 1rem;
+      font-size: 1.05rem;
+      padding: 4px;
       cursor: pointer;
     }
 
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
     .cat-card {
       background: var(--bg-box);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 10px;
+      border-radius: 12px;
+      padding: 10px 11px;
       text-align: left;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 4px;
     }
 
     .cat-card.active {
@@ -173,17 +212,18 @@
     }
 
     .cat-card .c-name {
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--text-main);
     }
 
     .cat-card .c-count {
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       background: var(--bg-input);
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 99px;
       color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     .cat-card.active .c-count {
@@ -193,11 +233,11 @@
     }
 
     .tools-list-header {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
     }
@@ -205,47 +245,51 @@
     .tool-grid {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      max-height: 430px;
-      overflow-y: auto;
-      padding-right: 2px;
+      gap: 8px;
+      padding-bottom: 24px;
     }
 
     .tool-item {
       background: var(--bg-box);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 13px;
+      padding: 12px 13px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       cursor: pointer;
     }
 
-    .tool-item:hover { border-color: var(--accent); }
-    .tool-info { display: flex; flex-direction: column; gap: 2px; }
-    .tool-title { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
-    .tool-desc { font-size: 0.71rem; color: var(--text-muted); }
-    .tool-actions { display: flex; align-items: center; gap: 8px; }
+    .tool-item:active, .tool-item:hover { border-color: var(--accent); }
+    .tool-info { display: flex; flex-direction: column; gap: 3px; }
+    .tool-title { font-size: 0.92rem; font-weight: 600; color: var(--text-main); }
+    .tool-desc { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
+    .tool-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .star-btn {
       background: none;
       border: none;
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       color: var(--text-muted);
       cursor: pointer;
       padding: 4px;
     }
     .star-btn.fav { color: var(--accent); }
 
-    #toolView { display: none; padding: 14px; }
+    #toolView {
+      display: none;
+      padding: 14px;
+      flex: 1;
+      padding-bottom: 28px;
+    }
 
     .tool-nav-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
@@ -255,50 +299,53 @@
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
+      padding: 8px 12px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .quick-jump {
       flex: 1;
+      min-width: 0;
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 8px;
-      font-size: 0.8rem;
+      padding: 8px 9px;
+      font-size: 0.85rem;
       outline: none;
     }
 
     .panel-title {
-      font-size: 1rem;
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--accent);
       margin-bottom: 4px;
     }
 
     .panel-sub {
-      font-size: 0.77rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      line-height: 1.4;
     }
 
     .field {
       background: var(--bg-box);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 9px;
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
     }
 
     .field label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     select, input[type="number"], input[type="date"], textarea {
@@ -306,9 +353,9 @@
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.95rem;
       outline: none;
     }
 
@@ -321,10 +368,10 @@
     .stat-box {
       background: var(--bg-box);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
+      border-radius: 13px;
+      padding: 13px;
       text-align: center;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
     }
 
     .stat-box.primary {
@@ -333,30 +380,30 @@
     }
 
     .stat-lbl {
-      font-size: 0.71rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
 
     .stat-val {
-      font-size: 1.2rem;
+      font-size: 1.3rem;
       font-weight: 700;
-      margin: 4px 0 2px;
+      margin: 4px 0 3px;
       color: var(--text-main);
     }
 
     .stat-box.primary .stat-val { color: var(--sharp); }
-    .stat-sub { font-size: 0.75rem; color: var(--text-muted); }
+    .stat-sub { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; }
 
     .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 6px 9px;
-      border-radius: 8px;
-      font-size: 0.75rem;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 0.78rem;
       cursor: pointer;
     }
     .chip.selected {
@@ -371,25 +418,12 @@
       background: var(--accent);
       color: var(--accent-contrast);
       border: none;
-      border-radius: 10px;
-      padding: 11px;
-      font-size: 0.9rem;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       margin-top: 4px;
-    }
-
-    .btn-secondary {
-      width: 100%;
-      background: var(--bg-input);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 6px;
     }
 
     .cam-stage {
@@ -399,7 +433,7 @@
       background: #0b0e14;
       border: 1px solid var(--border);
       margin-bottom: 8px;
-      height: 240px;
+      height: 260px;
     }
 
     .cam-stage video {
@@ -418,9 +452,9 @@
     }
 
     .cam-note {
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
-      margin-top: 6px;
+      margin-top: 7px;
       text-align: center;
       line-height: 1.4;
     }
@@ -438,12 +472,12 @@
     table.matrix {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       margin-top: 6px;
     }
     table.matrix th, table.matrix td {
       border: 1px solid var(--border);
-      padding: 6px 4px;
+      padding: 7px 4px;
       text-align: center;
     }
     table.matrix th {
@@ -470,10 +504,10 @@
 
 <div class="app-shell">
   <div class="top-bar">
-    <h1>📷 Boîte à Outils</h1>
+    <h1>📷 Boîte à Outils <a href="guide.html" class="guide-link" title="Mode d'emploi">📖 Guide</a></h1>
     <div class="theme-switch" role="group">
-      <button class="t-btn" id="btnHighKey" onclick="setTheme('highkey')">☀️ High-Key</button>
-      <button class="t-btn active" id="btnLowKey" onclick="setTheme('lowkey')">🌑 Low-Key</button>
+      <button class="t-btn" id="btnHighKey" onclick="setTheme('highkey')">☀️ Clair</button>
+      <button class="t-btn active" id="btnLowKey" onclick="setTheme('lowkey')">🌑 Sombre</button>
       <button class="t-btn" id="btnNight" onclick="setTheme('night')">🔴 Nuit</button>
     </div>
   </div>
@@ -528,7 +562,7 @@ function setTheme(theme) {
 
 const CATEGORIES = [
   { id: 'all', label: '🧭 Tous les outils' },
-  { id: 'cam', label: '📷 Outils Caméra & Capteurs' },
+  { id: 'cam', label: '📷 Outils Caméra Live' },
   { id: 'fav', label: '⭐ Mes favoris' },
   { id: 'ephem', label: '🌅 Éphémérides & Ciel' },
   { id: 'expo', label: '⏳ Expo, ND & Scènes' },
@@ -539,11 +573,11 @@ const CATEGORIES = [
 
 const TOOLS = [
   // --- OUTILS CAMÉRA & CAPTEURS (5 outils) ---
-  { id: 'camMeter', cat: 'expo', isCam: true, title: '📷 Posemètre Caméra & Viseur', desc: 'Mesure EV via caméra + cadre focale + grilles de compo', custom: 'camMeter' },
-  { id: 'arSun', cat: 'ephem', isCam: true, title: '🧭 Viseur Soleil & Lune AR (Boussole)', desc: 'Repérage en direct de l’axe solaire/lunaire par boussole', custom: 'arSun' },
-  { id: 'camLevel', cat: 'optique', isCam: true, title: '📐 Inclinomètre & Horizon Live', desc: 'Niveau à bulle numérique et angle de bascule (°) temps réel', custom: 'camLevel' },
-  { id: 'camColor', cat: 'compo', isCam: true, title: '🎨 Pipette Couleurs & Harmonies', desc: 'Analyse la couleur captée par la caméra et sa complémentaire', custom: 'camColor' },
-  { id: 'compoGuides', cat: 'compo', isCam: true, title: '🖼️ Guides Composition & Spirales', desc: 'Tiers, Spirale Fibonacci (4 sens), Nombre d’Or, Triangles sur photo', custom: 'compo' },
+  { id: 'camMeter', cat: 'expo', isCam: true, title: '📷 Posemètre Caméra & Viseur Live', desc: 'Mesure EV en direct via caméra + cadre focale + grilles de compo', custom: 'camMeter' },
+  { id: 'arSun', cat: 'ephem', isCam: true, title: '🧭 Viseur Soleil & Lune AR (Boussole)', desc: 'Repérage en direct de l’axe solaire/lunaire par caméra et boussole', custom: 'arSun' },
+  { id: 'camLevel', cat: 'optique', isCam: true, title: '📐 Inclinomètre & Horizon Caméra', desc: 'Niveau à bulle numérique et angle de bascule (°) temps réel', custom: 'camLevel' },
+  { id: 'camColor', cat: 'compo', isCam: true, title: '🎨 Pipette Couleurs & Harmonies Live', desc: 'Analyse en direct la couleur visée et sa complémentaire', custom: 'camColor' },
+  { id: 'compoGuides', cat: 'compo', isCam: true, title: '🖼️ Guides Composition & Spirales Live', desc: 'Tiers, Spirale Fibonacci (4 sens), Nombre d’Or, Triangles en direct', custom: 'compo' },
 
   // --- ÉPHÉMÉRIDES & CIEL ---
   { id: 'sunMoon', cat: 'ephem', title: '🌅 Éphémérides Soleil & Heure Dorée', desc: 'Lever, coucher, heure dorée, heure bleue et crépuscules', custom: 'ephem' },
@@ -1480,7 +1514,7 @@ function fmtM(m) {
   return m.toFixed(1).replace('.', ',') + ' m';
 }
 
-// --- GESTION HYBRIDE CAMÉRA (FLUX LIVE OU CAPTURE PHOTO NATIVE + CAPTEURS) ---
+// --- GESTION CAMÉRA VIDÉO CONTINUE + CAPTEURS ---
 let camStream = null, camTimer = null, capturedPhotoImg = null;
 let deviceHeading = 180, devicePitch = 0, deviceRoll = 0;
 
@@ -1507,13 +1541,32 @@ function onDeviceOrientation(e) {
   if (e.gamma !== null) deviceRoll = Math.round(e.gamma * 10) / 10;
 }
 
-async function initOrientationSensors(loopFn) {
+async function initOrientationSensors(videoId, btnId, loopFn) {
+  const btn = document.getElementById(btnId);
+  if (camTimer) {
+    stopAllSensorsAndCam();
+    if (btn) btn.textContent = btn.dataset.startLabel || '🧭 Activer en direct';
+    return;
+  }
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
     try { await DeviceOrientationEvent.requestPermission(); } catch(e) {}
   }
   window.addEventListener('deviceorientation', onDeviceOrientation);
-  if (camTimer) clearInterval(camTimer);
-  camTimer = setInterval(loopFn, 120);
+
+  if (videoId) {
+    try {
+      const video = document.getElementById(videoId);
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false
+      });
+      video.srcObject = camStream;
+      await video.play();
+    } catch (e) {}
+  }
+
+  if (btn) btn.textContent = '⏹ Arrêter le mode direct';
+  camTimer = setInterval(loopFn, 100);
 }
 
 async function startHybridCamera(videoId, fileInputId, btnId, loopFn) {
@@ -1521,7 +1574,7 @@ async function startHybridCamera(videoId, fileInputId, btnId, loopFn) {
   const btn = document.getElementById(btnId);
   if (camStream) {
     stopAllSensorsAndCam();
-    if (btn) btn.textContent = '📷 Démarrer la caméra';
+    if (btn) btn.textContent = '📷 Démarrer la caméra en direct';
     return;
   }
   try {
@@ -1532,15 +1585,14 @@ async function startHybridCamera(videoId, fileInputId, btnId, loopFn) {
     video.srcObject = camStream;
     await video.play();
     if (btn) btn.textContent = '⏹ Arrêter la caméra';
-    camTimer = setInterval(loopFn, 150);
+    camTimer = setInterval(loopFn, 120);
   } catch (err) {
-    // Google Apps Script bloque le flux vidéo continu : on ouvre directement l'appareil photo natif Android/iOS
     const fin = document.getElementById(fileInputId);
     if (fin) fin.click();
   }
 }
 
-function handleNativePhotoCapture(file, canvasId, callback) {
+function handleNativePhotoCapture(file, callback) {
   if (!file) return;
   const img = new Image();
   img.onload = () => {
@@ -1608,7 +1660,7 @@ function renderHome() {
       </div>
       <div class="tool-actions">
         <button class="star-btn ${isFav ? 'fav' : ''}" onclick="toggleFav('${t.id}', event)">${isFav ? '⭐' : '☆'}</button>
-        <span style="color:var(--accent);font-weight:700">›</span>
+        <span style="color:var(--accent);font-weight:700;font-size:1.2rem">›</span>
       </div>`;
     grid.appendChild(item);
   });
@@ -1647,6 +1699,7 @@ function openTool(id) {
 
   document.getElementById('homeView').style.display = 'none';
   document.getElementById('toolView').style.display = 'block';
+  window.scrollTo(0, 0);
 
   const jump = document.getElementById('quickJump');
   jump.innerHTML = TOOLS.map(t => `<option value="${t.id}" ${t.id === id ? 'selected' : ''}>${t.title}</option>`).join('');
@@ -1677,8 +1730,8 @@ function openTool(id) {
       <div class="stat-sub" id="resMainSub">--</div>
     </div>
     <div class="row-2">
-      <div class="stat-box"><div class="stat-lbl" id="resS1Lbl">--</div><div class="stat-val" id="resS1Val" style="font-size:1.05rem">--</div></div>
-      <div class="stat-box"><div class="stat-lbl" id="resS2Lbl">--</div><div class="stat-val" id="resS2Val" style="font-size:1.05rem">--</div></div>
+      <div class="stat-box"><div class="stat-lbl" id="resS1Lbl">--</div><div class="stat-val" id="resS1Val" style="font-size:1.1rem">--</div></div>
+      <div class="stat-box"><div class="stat-lbl" id="resS2Lbl">--</div><div class="stat-val" id="resS2Val" style="font-size:1.1rem">--</div></div>
     </div>`;
   body.innerHTML = html;
   runParamCalc();
@@ -1705,11 +1758,11 @@ function runParamCalc() {
 function drawCompositionGrid(ctx, w, h, mode, spiralCorner) {
   ctx.save();
   ctx.strokeStyle = currentTheme === 'night' ? 'rgba(239, 68, 68, 0.95)' : 'rgba(245, 158, 11, 0.95)';
-  ctx.lineWidth = 1.8;
+  ctx.lineWidth = 2;
 
   if (mode === 'spot') {
-    ctx.beginPath(); ctx.arc(w / 2, h / 2, 26, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(w/2 - 8, h/2); ctx.lineTo(w/2 + 8, h/2); ctx.moveTo(w/2, h/2 - 8); ctx.lineTo(w/2, h/2 + 8); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 28, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w/2 - 9, h/2); ctx.lineTo(w/2 + 9, h/2); ctx.moveTo(w/2, h/2 - 9); ctx.lineTo(w/2, h/2 + 9); ctx.stroke();
   } else if (mode === 'thirds') {
     [w / 3, (2 * w) / 3].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); });
     [h / 3, (2 * h) / 3].forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); });
@@ -1790,15 +1843,15 @@ function getCustomHtml(type) {
           </select>
         </div>
       </div>
-      <div class="cam-stage"><video id="camVideo" autoplay playsinline muted></video><canvas id="camOverlay" width="420" height="240"></canvas></div>
-      <input type="file" id="camNativeIn" accept="image/*" capture="environment" style="display:none" onchange="handleNativePhotoCapture(this.files[0],'camOverlay',loopCamMeter)">
-      <button class="btn-action" id="btnCamToggle" onclick="startHybridCamera('camVideo','camNativeIn','btnCamToggle',loopCamMeter)">📷 Mesurer avec l'appareil photo</button>
-      <div class="cam-note">Ouvre l'appareil photo du téléphone pour mesurer la lumière (EV) et cadrer la focale.</div>
+      <div class="cam-stage"><video id="camVideo" autoplay playsinline muted></video><canvas id="camOverlay" width="420" height="260"></canvas></div>
+      <input type="file" id="camNativeIn" accept="image/*" capture="environment" style="display:none" onchange="handleNativePhotoCapture(this.files[0],loopCamMeter)">
+      <button class="btn-action" id="btnCamToggle" onclick="startHybridCamera('camVideo','camNativeIn','btnCamToggle',loopCamMeter)">📷 Démarrer la caméra en direct</button>
+      <div class="cam-note">Visez la scène : l'EV, la vitesse et le cadre de focale se mettent à jour en temps réel.</div>
     </div>
     <div class="stat-box primary">
       <div class="stat-lbl">Exposition mesurée (<span id="camEvTxt">EV --</span>)</div>
       <div class="stat-val" id="camExposureVal">--</div>
-      <div class="stat-sub">Posemètre spot + viseur focale</div>
+      <div class="stat-sub">Posemètre spot + viseur focale temps réel</div>
     </div>`;
 
   if (type === 'arSun') return `
@@ -1816,21 +1869,21 @@ function getCustomHtml(type) {
           <input type="number" id="arManualAz" value="180" min="0" max="360" oninput="deviceHeading=parseFloat(this.value)||0;loopArSun()">
         </div>
       </div>
-      <div class="cam-stage"><video id="arVideo" autoplay playsinline muted></video><canvas id="arCanvas" width="420" height="240"></canvas></div>
-      <button class="btn-action" id="btnArCam" onclick="initOrientationSensors(loopArSun)">🧭 Activer Boussole & Gyroscope Live</button>
-      <div class="cam-note">Tournez le téléphone horizontalement et verticalement pour aligner le réticule sur l'astre.</div>
+      <div class="cam-stage"><video id="arVideo" autoplay playsinline muted></video><canvas id="arCanvas" width="420" height="260"></canvas></div>
+      <button class="btn-action" id="btnArCam" data-start-label="🧭 Activer Caméra + Boussole AR" onclick="initOrientationSensors('arVideo','btnArCam',loopArSun)">🧭 Activer Caméra + Boussole AR</button>
+      <div class="cam-note">Tournez le téléphone pour aligner le viseur sur le repère solaire ou la Voie lactée.</div>
     </div>
     <div class="stat-box primary">
       <div class="stat-lbl">Orientation actuelle & Cible</div>
       <div class="stat-val" id="arReadout">Cap 180° (Sud)</div>
-      <div class="stat-sub" id="arSub">Alignez le réticule central sur le repère solaire/lunaire</div>
+      <div class="stat-sub" id="arSub">Alignez le réticule central sur le repère céleste</div>
     </div>`;
 
   if (type === 'camLevel') return `
     <div class="field">
-      <div class="cam-stage"><video id="lvlVideo" autoplay playsinline muted></video><canvas id="lvlCanvas" width="420" height="240"></canvas></div>
-      <button class="btn-action" id="btnLvlCam" onclick="initOrientationSensors(loopCamLevel)">📐 Activer Niveau à bulle Live</button>
-      <div class="cam-note">Posez le téléphone sur le boîtier ou tenez-le face à l'horizon : la barre passe au vert à 0,0°.</div>
+      <div class="cam-stage"><video id="lvlVideo" autoplay playsinline muted></video><canvas id="lvlCanvas" width="420" height="260"></canvas></div>
+      <button class="btn-action" id="btnLvlCam" data-start-label="📐 Activer Caméra + Niveau Live" onclick="initOrientationSensors('lvlVideo','btnLvlCam',loopCamLevel)">📐 Activer Caméra + Niveau Live</button>
+      <div class="cam-note">Visez l'horizon : la barre passe au vert dès que votre cadrage est parfaitement horizontal (0,0°).</div>
     </div>
     <div class="row-2">
       <div class="stat-box primary"><div class="stat-lbl">Inclinaison Horizon (Roll)</div><div class="stat-val" id="lvlRollVal">0.0°</div></div>
@@ -1839,14 +1892,14 @@ function getCustomHtml(type) {
 
   if (type === 'camColor') return `
     <div class="field">
-      <div class="cam-stage"><video id="colVideo" autoplay playsinline muted></video><canvas id="colCanvas" width="420" height="240"></canvas></div>
-      <input type="file" id="colNativeIn" accept="image/*" capture="environment" style="display:none" onchange="handleNativePhotoCapture(this.files[0],'colCanvas',loopCamColor)">
-      <button class="btn-action" id="btnColCam" onclick="startHybridCamera('colVideo','colNativeIn','btnColCam',loopCamColor)">🎨 Capter une couleur avec l'appareil photo</button>
-      <div class="cam-note">Prenez une photo de la scène : la pipette analyse le centre de l'image et calcule sa couleur complémentaire.</div>
+      <div class="cam-stage"><video id="colVideo" autoplay playsinline muted></video><canvas id="colCanvas" width="420" height="260"></canvas></div>
+      <input type="file" id="colNativeIn" accept="image/*" capture="environment" style="display:none" onchange="handleNativePhotoCapture(this.files[0],loopCamColor)">
+      <button class="btn-action" id="btnColCam" onclick="startHybridCamera('colVideo','colNativeIn','btnColCam',loopCamColor)">🎨 Démarrer la caméra en direct</button>
+      <div class="cam-note">Pointez le cercle central vers une couleur pour afficher son code HEX et sa complémentaire.</div>
     </div>
     <div class="row-2">
-      <div class="stat-box"><div class="stat-lbl">Couleur captée</div><div class="stat-val" id="colPickedVal" style="font-size:1rem">--</div><div id="colSwatch1" style="height:22px;border-radius:6px;margin-top:4px;background:#333"></div></div>
-      <div class="stat-box primary"><div class="stat-lbl">Complémentaire idéale</div><div class="stat-val" id="colCompVal" style="font-size:1rem">--</div><div id="colSwatch2" style="height:22px;border-radius:6px;margin-top:4px;background:#333"></div></div>
+      <div class="stat-box"><div class="stat-lbl">Couleur captée</div><div class="stat-val" id="colPickedVal" style="font-size:1.05rem">--</div><div id="colSwatch1" style="height:24px;border-radius:6px;margin-top:5px;background:#333"></div></div>
+      <div class="stat-box primary"><div class="stat-lbl">Complémentaire idéale</div><div class="stat-val" id="colCompVal" style="font-size:1.05rem">--</div><div id="colSwatch2" style="height:24px;border-radius:6px;margin-top:5px;background:#333"></div></div>
     </div>`;
 
   if (type === 'compo') return `
@@ -1865,12 +1918,12 @@ function getCustomHtml(type) {
         <button class="chip" onclick="setSpiralCorner('br',this)">↘ Bas-Droite</button>
       </div>
     </div>
-    <div class="cam-stage" style="height:250px">
+    <div class="cam-stage" style="height:260px">
       <video id="cpVideo" autoplay playsinline muted></video>
-      <canvas id="cpCan" width="420" height="250"></canvas>
+      <canvas id="cpCan" width="420" height="260"></canvas>
     </div>
-    <input type="file" id="cpNativeIn" accept="image/*" capture="environment" style="display:none" onchange="handleNativePhotoCapture(this.files[0],'cpCan',drawCompo)">
-    <button class="btn-action" id="btnCpCam" style="margin-bottom:8px" onclick="startHybridCamera('cpVideo','cpNativeIn','btnCpCam',drawCompo)">📷 Tester le cadrage sur une photo</button>
+    <input type="file" id="cpNativeIn" accept="image/*" capture="environment" style="display:none" onchange="handleNativePhotoCapture(this.files[0],drawCompo)">
+    <button class="btn-action" id="btnCpCam" style="margin-bottom:8px" onclick="startHybridCamera('cpVideo','cpNativeIn','btnCpCam',drawCompo)">📷 Démarrer la caméra en direct</button>
     <div class="stat-box"><div class="stat-sub" id="compoTip" style="color:var(--text-main)">Placez l’horizon sur une ligne horizontale et le sujet principal sur l’un des 4 points forts.</div></div>`;
 
   if (type === 'ephem') return `
@@ -1912,7 +1965,7 @@ function getCustomHtml(type) {
       <textarea id="npTxt" rows="7" placeholder="Ex: Sortie Camargue Pont de Gau - RF 100-500mm, 1/2000s, f/7.1, Auto ISO max 3200..."></textarea>
     </div>
     <button class="btn-action" onclick="saveNote()">💾 Sauvegarder la note</button>
-    <div id="npMsg" style="text-align:center;font-size:0.78rem;color:var(--sharp);margin-top:6px"></div>`;
+    <div id="npMsg" style="text-align:center;font-size:0.8rem;color:var(--sharp);margin-top:8px"></div>`;
 
   if (type === 'nd') return `
     <div class="field"><label>Vitesse sans filtre</label>
@@ -1966,13 +2019,13 @@ function getCustomHtml(type) {
 
   if (type === 'icc' || type === 'histo') return `
     <div class="field" style="text-align:center;cursor:pointer" onclick="document.getElementById('fIn').click()">
-      <div style="font-size:1.4rem">📂</div><div style="font-weight:600">Sélectionner une photo JPG / PNG</div>
+      <div style="font-size:1.5rem">📂</div><div style="font-weight:600">Sélectionner une photo JPG / PNG</div>
       <input type="file" id="fIn" accept="image/jpeg,image/png" style="display:none" onchange="runImgInspect(this.files[0])">
     </div>
     <canvas id="histCan" class="tool-canvas" width="420" height="130" style="display:none"></canvas>
     <div id="imgInfo" style="display:none">
       <div class="stat-box primary"><div class="stat-lbl">Profil ICC / Exposition</div><div class="stat-val" id="iProf">--</div><div class="stat-sub" id="iAdv">--</div></div>
-      <div class="stat-box"><div class="stat-lbl">Dimensions & Poids</div><div class="stat-val" id="iDim" style="font-size:1.05rem">--</div></div>
+      <div class="stat-box"><div class="stat-lbl">Dimensions & Poids</div><div class="stat-val" id="iDim" style="font-size:1.1rem">--</div></div>
     </div>`;
 
   if (type === 'labo') return `
@@ -2018,8 +2071,8 @@ function loopCamMeter() {
     const ratio = 24 / camFocFrame;
     const fw = ov.width * ratio, fh = ov.height * ratio;
     const fx = (ov.width - fw) / 2, fy = (ov.height - fh) / 2;
-    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.strokeRect(fx, fy, fw, fh);
-    ctx.fillStyle = '#10b981'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(`Cadre ${camFocFrame} mm`, fx + 6, fy + 14);
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5; ctx.strokeRect(fx, fy, fw, fh);
+    ctx.fillStyle = '#10b981'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(`Cadre ${camFocFrame} mm`, fx + 6, fy + 15);
   }
   updateCamMeter();
 }
@@ -2037,15 +2090,17 @@ function updateCamMeter() {
 function loopArSun() {
   const c = document.getElementById('arCanvas'); if (!c) return;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#090d16';
-  ctx.fillRect(0, 0, 420, 240);
+  ctx.clearRect(0, 0, 420, 260);
+  if (!camStream) {
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, 420, 260);
+  }
 
-  // Ligne d'horizon dynamique selon inclinaison
-  const horizonY = 140 + (devicePitch * 2.5);
-  ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)'; ctx.lineWidth = 1.5;
+  const horizonY = 150 + (devicePitch * 2.5);
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, horizonY); ctx.lineTo(420, horizonY); ctx.stroke();
-  ctx.fillStyle = 'rgba(16, 185, 129, 0.7)'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('Horizon 0°', 8, horizonY - 4);
+  ctx.fillStyle = '#10b981'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Horizon 0°', 8, horizonY - 5);
 
   const mode = document.getElementById('arHour').value;
   const targetAz = mode === 'sunrise' ? 110 : mode === 'sunset' ? 250 : mode === 'milky' ? 180 : ((new Date().getHours() * 15 + 180) % 360);
@@ -2056,25 +2111,24 @@ function loopArSun() {
   const pxX = 210 + (diffAz / fovH) * 420;
   const pxY = horizonY - (targetAlt * 2.5);
 
-  // Bandeau boussole en haut
-  ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, 0, 420, 28);
+  ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 0, 420, 30);
   ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(`Cap: ${Math.round(deviceHeading)}° | Cible: ${targetAz}° (Hauteur ${targetAlt}°)`, 210, 18);
+  ctx.fillText(`Cap: ${Math.round(deviceHeading)}° | Cible: ${targetAz}° (Hauteur ${targetAlt}°)`, 210, 19);
 
-  // Réticule central
-  ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(210, 120, 20, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(210, 130, 22, 0, Math.PI*2); ctx.stroke();
 
   if (pxX >= -20 && pxX <= 440) {
-    const drawY = Math.max(40, Math.min(220, pxY));
-    ctx.beginPath(); ctx.arc(pxX, drawY, 16, 0, Math.PI*2);
+    const drawY = Math.max(42, Math.min(235, pxY));
+    ctx.beginPath(); ctx.arc(pxX, drawY, 17, 0, Math.PI*2);
     ctx.fillStyle = mode === 'milky' ? '#6366f1' : '#f59e0b';
     ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
-    ctx.fillText(mode === 'milky' ? '🌌 Voie Lactée' : '☀️ Soleil', pxX, drawY - 22);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(mode === 'milky' ? '🌌 Voie Lactée' : '☀️ Soleil', pxX, drawY - 23);
   } else {
+    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(90, 112, 240, 34);
     ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(diffAz > 0 ? 'Tournez vers la DROITE ➔' : '⬅ Tournez vers la GAUCHE', 210, 124);
+    ctx.fillText(diffAz > 0 ? 'Tournez vers la DROITE ➔' : '⬅ Tournez vers la GAUCHE', 210, 134);
   }
   document.getElementById('arReadout').textContent = `Cap ${Math.round(deviceHeading)}° • Écart ${Math.round(diffAz)}°`;
 }
@@ -2082,23 +2136,24 @@ function loopArSun() {
 function loopCamLevel() {
   const c = document.getElementById('lvlCanvas'); if (!c) return;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#090d16';
-  ctx.fillRect(0, 0, 420, 240);
+  ctx.clearRect(0, 0, 420, 260);
+  if (!camStream) {
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, 420, 260);
+  }
 
   const isFlat = Math.abs(deviceRoll) < 0.8;
   const col = isFlat ? '#10b981' : '#f59e0b';
 
-  // Graduations
-  ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(40, 120); ctx.lineTo(380, 120); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(40, 130); ctx.lineTo(380, 130); ctx.stroke();
 
-  // Barre mobile selon l'inclinaison
   ctx.save();
-  ctx.translate(210, 120);
+  ctx.translate(210, 130);
   ctx.rotate((-deviceRoll * Math.PI) / 180);
-  ctx.strokeStyle = col; ctx.lineWidth = 3.5;
+  ctx.strokeStyle = col; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(-145, 0); ctx.lineTo(145, 0); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
   ctx.restore();
 
   document.getElementById('lvlRollVal').textContent = `${deviceRoll.toFixed(1)}° ${isFlat ? '✅' : ''}`;
@@ -2111,15 +2166,15 @@ function loopCamColor() {
   if (!c) return;
 
   const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 420, 240);
+  ctx.clearRect(0, 0, 420, 260);
 
   const hasVideo = video && video.readyState >= 2;
   if (!hasVideo && capturedPhotoImg) {
-    drawCoverImage(ctx, capturedPhotoImg, 420, 240);
+    drawCoverImage(ctx, capturedPhotoImg, 420, 260);
   }
 
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(210, 120, 16, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(210, 130, 18, 0, Math.PI*2); ctx.stroke();
 
   if (hasVideo || capturedPhotoImg) {
     const tmp = document.createElement('canvas'); tmp.width = 20; tmp.height = 20;
@@ -2168,14 +2223,14 @@ function setSpiralCorner(corner, el) {
 function drawCompo() {
   const c = document.getElementById('cpCan'); if (!c) return;
   const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 420, 250);
+  ctx.clearRect(0, 0, 420, 260);
   if (capturedPhotoImg) {
-    drawCoverImage(ctx, capturedPhotoImg, 420, 250);
+    drawCoverImage(ctx, capturedPhotoImg, 420, 260);
   } else if (!camStream) {
     ctx.fillStyle = currentTheme === 'night' ? '#070101' : currentTheme === 'highkey' ? '#f1f5f9' : '#0e1015';
-    ctx.fillRect(0, 0, 420, 250);
+    ctx.fillRect(0, 0, 420, 260);
   }
-  drawCompositionGrid(ctx, 420, 250, compoMode, spiralCorner);
+  drawCompositionGrid(ctx, 420, 260, compoMode, spiralCorner);
 }
 
 // --- AUTRES OUTILS INTERACTIFS ---
