@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Boîte à Outils Photo - Image 2000</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📷</text></svg>">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#090b0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
     :root {
       --bg-page: #0b0d12;
@@ -104,7 +109,7 @@
     }
 
     .top-bar h1 {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 700;
       white-space: nowrap;
       display: flex;
@@ -523,7 +528,7 @@
 
     <div class="tools-list-header">
       <span id="listTitle">Tous les outils</span>
-      <span id="listCount">68</span>
+      <span id="listCount">--</span>
     </div>
     <div class="tool-grid" id="toolGrid"></div>
   </div>
@@ -2455,6 +2460,13 @@ function initCustom(type) {
 
 setTheme(currentTheme);
 renderHome();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
