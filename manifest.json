@@ -1,20 +1,19 @@
 {
-  "name": "Météo & Phénomènes Photo - Image 2000",
-  "short_name": "Météo Photo I2K",
-  "description": "Prévisions météo, pollution lumineuse et 80 phénomènes photo pour le Photo Club Image 2000.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "name": "Boîte à Outils Photo - Image 2000",
+  "short_name": "Outils Photo",
+  "description": "68 calculateurs et outils caméra terrain pour photographes",
+  "start_url": "/outils-photo/index.html",
+  "scope": "/outils-photo/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f1f5f9",
-  "theme_color": "#0055a5",
-  "lang": "fr",
+  "orientation": "portrait",
+  "background_color": "#0b0d12",
+  "theme_color": "#090b0f",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230055a5'/><text x='50' y='72' font-size='64' text-anchor='middle'>🌤️</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b0d12'/><text x='50' y='72' font-size='64' text-anchor='middle'>📷</text></svg>",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
