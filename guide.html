@@ -2,13 +2,16 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Guide Terrain - Boîte à Outils Photo Image 2000</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📷</text></svg>">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#090b0f">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0055a5">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Outils Photo">
   <style>
     :root {
       --bg-page: #0b0d12;
@@ -27,13 +30,13 @@
     }
 
     body.theme-highkey {
-      --bg-page: #e2e8f0;
+      --bg-page: #f1f5f9;
       --bg-card: #f8fafc;
-      --bg-bar: #f1f5f9;
+      --bg-bar: #ffffff;
       --bg-box: #ffffff;
       --bg-input: #f1f5f9;
-      --accent: #d97706;
-      --accent-soft: rgba(217, 119, 6, 0.14);
+      --accent: #0055a5;
+      --accent-soft: rgba(0, 85, 165, 0.12);
       --accent-contrast: #ffffff;
       --sharp: #059669;
       --sharp-soft: rgba(5, 150, 105, 0.12);
@@ -71,20 +74,25 @@
       color: var(--text-main);
       min-height: 100dvh;
       width: 100%;
+      overflow-x: hidden;
       transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, a {
+      touch-action: manipulation;
     }
 
     .app-shell {
       background: var(--bg-card);
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       min-height: 100dvh;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
     }
 
-    @media (min-width: 541px) {
+    @media (min-width: 561px) {
       body { padding: 14px; }
       .app-shell {
         min-height: calc(100dvh - 28px);
@@ -99,21 +107,22 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      padding: 12px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       background: var(--bg-bar);
     }
 
     .top-bar h1 {
       font-size: 0.96rem;
       font-weight: 700;
-      white-space: nowrap;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
@@ -122,9 +131,33 @@
       background: var(--accent);
       color: var(--accent-contrast);
       border-radius: 99px;
-      padding: 4px 10px;
-      font-size: 0.74rem;
+      padding: 6px 12px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.76rem;
       font-weight: 700;
+    }
+
+    .btn-install {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #0055a5;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      padding: 7px 13px;
+      min-height: 42px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.35);
+    }
+
+    .btn-install.visible {
+      display: inline-flex;
     }
 
     .theme-switch {
@@ -142,8 +175,9 @@
       color: var(--text-muted);
       border: none;
       border-radius: 99px;
-      padding: 5px 8px;
-      font-size: 0.7rem;
+      padding: 7px 10px;
+      min-height: 38px;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -151,6 +185,18 @@
     .t-btn.active {
       background: var(--accent);
       color: var(--accent-contrast);
+    }
+
+    @media (max-width: 640px) {
+      .theme-switch {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .t-btn {
+        flex: 1;
+        min-height: 42px;
+      }
     }
 
     .content {
@@ -175,7 +221,7 @@
     }
 
     .hero p {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       line-height: 1.45;
       color: var(--text-main);
     }
@@ -186,12 +232,13 @@
 
     .search-box input {
       width: 100%;
+      min-height: 44px;
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 36px 10px 13px;
-      font-size: 0.9rem;
+      padding: 10px 42px 10px 13px;
+      font-size: 16px;
       outline: none;
     }
 
@@ -199,13 +246,15 @@
 
     .clear-search {
       position: absolute;
-      right: 10px;
+      right: 6px;
       top: 50%;
       transform: translateY(-50%);
       background: none;
       border: none;
       color: var(--text-muted);
       font-size: 1rem;
+      min-width: 38px;
+      min-height: 38px;
       cursor: pointer;
     }
 
@@ -220,9 +269,12 @@
       background: var(--bg-box);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 6px 10px;
+      padding: 8px 12px;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 99px;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 600;
     }
 
@@ -251,7 +303,7 @@
     }
 
     .guide-card li {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       line-height: 1.45;
       color: var(--text-main);
     }
@@ -266,7 +318,7 @@
       border: 1px solid var(--sharp);
       border-radius: 10px;
       padding: 9px 11px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       line-height: 1.4;
       color: var(--text-main);
     }
@@ -276,14 +328,17 @@
     }
 
     .btn-return {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
       text-align: center;
       text-decoration: none;
       background: var(--accent);
       color: var(--accent-contrast);
       border-radius: 12px;
       padding: 12px;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 700;
       margin-top: 4px;
     }
@@ -292,7 +347,8 @@
 <body>
 <div class="app-shell">
   <div class="top-bar">
-    <h1><a href="index.html" class="back-link">← Outils</a> 📖 Mode d'emploi</h1>
+    <h1><a href="./index.html" class="back-link">← Outils</a> 📖 Mode d'emploi</h1>
+    <button type="button" id="installAppBtn" class="btn-install" aria-label="Installer l'application">📲 Installer l'appli</button>
     <div class="theme-switch" role="group">
       <button class="t-btn" id="btnHighKey" onclick="setTheme('highkey')">☀️ Clair</button>
       <button class="t-btn active" id="btnLowKey" onclick="setTheme('lowkey')">🌑 Sombre</button>
@@ -324,7 +380,7 @@
     <section class="guide-card" id="sec-pwa">
       <h3>📲 1. Installation sur smartphone & Thèmes</h3>
       <ul>
-        <li><strong>Android (Chrome) :</strong> Ouvrez l'application, appuyez sur le menu <strong>⋮</strong> en haut à droite puis sur <strong>Installer l'application</strong>. Elle s'ajoute à vos icônes sans barre d'adresse et fonctionne sans réseau.</li>
+        <li><strong>Android (Chrome) :</strong> Appuyez sur le bouton bleu <strong>📲 Installer l'appli</strong> en haut de l'écran (ou sur le menu <strong>⋮</strong> &gt; <strong>Installer l'application</strong>). Elle s'installe comme une application native autonome (WebAPK) sans barre d'adresse et fonctionne sans réseau.</li>
         <li><strong>iPhone / iPad (Safari) :</strong> Appuyez sur l'icône <strong>Partager</strong> (carré avec flèche) puis sur <strong>Sur l'écran d'accueil</strong>.</li>
         <li><strong>Favoris rapides (⭐) :</strong> Touchez l'étoile à droite de n'importe quel outil pour l'épingler dans la catégorie <em>Mes favoris</em>.</li>
         <li><strong>3 thèmes synchronisés :</strong> <em>☀️ Clair</em> en plein soleil, <em>🌑 Sombre</em> par défaut, et <em>🔴 Nuit</em> (rouge profond) pour ne pas éblouir vos pupilles en voie lactée.</li>
@@ -390,11 +446,38 @@
       </ul>
     </section>
 
-    <a href="index.html" class="btn-return">📷 Retourner à la Boîte à Outils</a>
+    <a href="./index.html" class="btn-return">📷 Retourner à la Boîte à Outils</a>
   </div>
 </div>
 
 <script>
+// --- INSTALLATION NATIVE ANDROID (WebAPK) ---
+let deferredInstallPrompt = null;
+const installAppBtn = document.getElementById('installAppBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (installAppBtn) installAppBtn.classList.add('visible');
+});
+
+if (installAppBtn) {
+  installAppBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (outcome === 'accepted') {
+      installAppBtn.classList.remove('visible');
+    }
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installAppBtn) installAppBtn.classList.remove('visible');
+});
+
 const THEME_KEY = 'image2000_visual_theme';
 let currentTheme = localStorage.getItem(THEME_KEY) || 'lowkey';
 
@@ -421,7 +504,7 @@ setTheme(currentTheme);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   });
 }
 </script>
