@@ -2,13 +2,16 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Boîte à Outils Photo - Image 2000</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📷</text></svg>">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#090b0f">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0055a5">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Outils Photo">
   <style>
     :root {
       --bg-page: #0b0d12;
@@ -27,13 +30,13 @@
     }
 
     body.theme-highkey {
-      --bg-page: #e2e8f0;
+      --bg-page: #f1f5f9;
       --bg-card: #f8fafc;
-      --bg-bar: #f1f5f9;
+      --bg-bar: #ffffff;
       --bg-box: #ffffff;
       --bg-input: #f1f5f9;
-      --accent: #d97706;
-      --accent-soft: rgba(217, 119, 6, 0.14);
+      --accent: #0055a5;
+      --accent-soft: rgba(0, 85, 165, 0.12);
       --accent-contrast: #ffffff;
       --sharp: #059669;
       --sharp-soft: rgba(5, 150, 105, 0.12);
@@ -71,20 +74,25 @@
       color: var(--text-main);
       min-height: 100dvh;
       width: 100%;
+      overflow-x: hidden;
       transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, select, input, a {
+      touch-action: manipulation;
     }
 
     .app-shell {
       background: var(--bg-card);
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       min-height: 100dvh;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
     }
 
-    @media (min-width: 541px) {
+    @media (min-width: 561px) {
       body { padding: 14px; }
       .app-shell {
         min-height: calc(100dvh - 28px);
@@ -99,21 +107,22 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      padding: 12px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       background: var(--bg-bar);
     }
 
     .top-bar h1 {
       font-size: 0.96rem;
       font-weight: 700;
-      white-space: nowrap;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
@@ -123,9 +132,33 @@
       color: var(--accent);
       border: 1px solid var(--accent);
       border-radius: 99px;
-      padding: 4px 9px;
-      font-size: 0.72rem;
+      padding: 6px 11px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.74rem;
       font-weight: 700;
+    }
+
+    .btn-install {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #0055a5;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      padding: 7px 13px;
+      min-height: 42px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.35);
+    }
+
+    .btn-install.visible {
+      display: inline-flex;
     }
 
     .theme-switch {
@@ -143,8 +176,9 @@
       color: var(--text-muted);
       border: none;
       border-radius: 99px;
-      padding: 5px 8px;
-      font-size: 0.7rem;
+      padding: 7px 10px;
+      min-height: 38px;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -166,12 +200,13 @@
 
     .search-box input {
       width: 100%;
+      min-height: 44px;
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 38px 11px 14px;
-      font-size: 0.95rem;
+      padding: 10px 42px 10px 14px;
+      font-size: 16px;
       outline: none;
     }
 
@@ -180,14 +215,15 @@
 
     .clear-search {
       position: absolute;
-      right: 10px;
+      right: 6px;
       top: 50%;
       transform: translateY(-50%);
       background: none;
       border: none;
       color: var(--text-muted);
       font-size: 1.05rem;
-      padding: 4px;
+      min-width: 38px;
+      min-height: 38px;
       cursor: pointer;
     }
 
@@ -203,12 +239,13 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 11px;
+      min-height: 44px;
       text-align: left;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
 
     .cat-card.active {
@@ -217,15 +254,15 @@
     }
 
     .cat-card .c-name {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-main);
     }
 
     .cat-card .c-count {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       background: var(--bg-input);
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 99px;
       color: var(--text-muted);
       flex-shrink: 0;
@@ -259,6 +296,7 @@
       border: 1px solid var(--border);
       border-radius: 13px;
       padding: 12px 13px;
+      min-height: 56px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -269,16 +307,20 @@
     .tool-item:active, .tool-item:hover { border-color: var(--accent); }
     .tool-info { display: flex; flex-direction: column; gap: 3px; }
     .tool-title { font-size: 0.92rem; font-weight: 600; color: var(--text-main); }
-    .tool-desc { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
-    .tool-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tool-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; }
+    .tool-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .star-btn {
       background: none;
       border: none;
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       color: var(--text-muted);
       cursor: pointer;
-      padding: 4px;
+      min-width: 42px;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .star-btn.fav { color: var(--accent); }
 
@@ -305,6 +347,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 12px;
+      min-height: 42px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
@@ -314,12 +357,13 @@
     .quick-jump {
       flex: 1;
       min-width: 0;
+      min-height: 42px;
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 9px;
-      font-size: 0.85rem;
+      font-size: 16px;
       outline: none;
     }
 
@@ -355,12 +399,13 @@
 
     select, input[type="number"], input[type="date"], textarea {
       width: 100%;
+      min-height: 44px;
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 9px 10px;
-      font-size: 0.95rem;
+      font-size: 16px;
       outline: none;
     }
 
@@ -368,6 +413,33 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 640px) {
+      .cat-grid,
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .top-bar {
+        gap: 8px;
+      }
+
+      .theme-switch {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .t-btn {
+        flex: 1;
+        min-height: 42px;
+      }
     }
 
     .stat-box {
@@ -406,9 +478,12 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 7px 10px;
+      padding: 8px 12px;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 9px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       cursor: pointer;
     }
     .chip.selected {
@@ -420,6 +495,7 @@
 
     .btn-action {
       width: 100%;
+      min-height: 46px;
       background: var(--accent);
       color: var(--accent-contrast);
       border: none;
@@ -476,6 +552,7 @@
 
     table.matrix {
       width: 100%;
+      min-width: 340px;
       border-collapse: collapse;
       font-size: 0.75rem;
       margin-top: 6px;
@@ -494,6 +571,8 @@
       display: none;
       position: fixed;
       inset: 0;
+      max-height: 92dvh;
+      margin: auto;
       z-index: 9999;
       flex-direction: column;
       justify-content: center;
@@ -504,12 +583,13 @@
 </head>
 <body>
 <div id="torchOverlay">
-  <button onclick="closeTorch()" style="padding:14px 24px;border-radius:99px;border:2px solid #000;background:#fff;color:#000;font-weight:700;font-size:1rem;cursor:pointer">✕ Éteindre la lampe</button>
+  <button onclick="closeTorch()" style="min-height:46px;padding:12px 24px;border-radius:99px;border:2px solid #000;background:#fff;color:#000;font-weight:700;font-size:1rem;cursor:pointer">✕ Éteindre la lampe</button>
 </div>
 
 <div class="app-shell">
   <div class="top-bar">
-    <h1>📷 Boîte à Outils <a href="guide.html" class="guide-link" title="Mode d'emploi">📖 Guide</a></h1>
+    <h1>📷 Boîte à Outils <a href="./guide.html" class="guide-link" title="Mode d'emploi">📖 Guide</a></h1>
+    <button type="button" id="installAppBtn" class="btn-install" aria-label="Installer l'application">📲 Installer l'appli</button>
     <div class="theme-switch" role="group">
       <button class="t-btn" id="btnHighKey" onclick="setTheme('highkey')">☀️ Clair</button>
       <button class="t-btn active" id="btnLowKey" onclick="setTheme('lowkey')">🌑 Sombre</button>
@@ -545,6 +625,33 @@
 </div>
 
 <script>
+// --- INSTALLATION NATIVE ANDROID (WebAPK) ---
+let deferredInstallPrompt = null;
+const installAppBtn = document.getElementById('installAppBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (installAppBtn) installAppBtn.classList.add('visible');
+});
+
+if (installAppBtn) {
+  installAppBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (outcome === 'accepted') {
+      installAppBtn.classList.remove('visible');
+    }
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installAppBtn) installAppBtn.classList.remove('visible');
+});
+
 const THEME_KEY = 'image2000_visual_theme';
 let currentTheme = localStorage.getItem(THEME_KEY) || 'lowkey';
 
@@ -1957,7 +2064,7 @@ function getCustomHtml(type) {
       </div>
       <div class="field"><label>Distance sujet (m)</label><input type="number" id="dtDist" value="3" min="0.5" step="0.5" oninput="renderDofTable()"></div>
     </div>
-    <div class="field"><div class="stat-lbl">Table Hyperfocale (H) & PdC à la distance choisie</div><div id="dtGrid"></div></div>`;
+    <div class="field"><div class="stat-lbl">Table Hyperfocale (H) & PdC à la distance choisie</div><div class="table-wrap" id="dtGrid"></div></div>`;
 
   if (type === 'torch') return `
     <div class="stat-box"><div class="stat-sub" style="color:var(--text-main)">Passe l’écran de votre téléphone en plein écran lumineux pour éclairer votre sac photo.</div></div>
@@ -2023,7 +2130,7 @@ function getCustomHtml(type) {
     <div class="stat-box"><div class="stat-sub" style="color:var(--text-main)">Placez l’appareil sur trépied à 45° face à l’écran, ouverture maximale (f/1.4 – f/2.8), et faites la mise au point sur le trait central <strong>0 (FOCUS)</strong>.</div></div>`;
 
   if (type === 'icc' || type === 'histo') return `
-    <div class="field" style="text-align:center;cursor:pointer" onclick="document.getElementById('fIn').click()">
+    <div class="field" style="text-align:center;cursor:pointer;min-height:60px" onclick="document.getElementById('fIn').click()">
       <div style="font-size:1.5rem">📂</div><div style="font-weight:600">Sélectionner une photo JPG / PNG</div>
       <input type="file" id="fIn" accept="image/jpeg,image/png" style="display:none" onchange="runImgInspect(this.files[0])">
     </div>
@@ -2332,7 +2439,7 @@ function calcMoonCustom() {
   ctx.strokeRect(105, 5, 210, 140);
   const r = Math.max(2, (mm / h) * 70);
   ctx.beginPath(); ctx.arc(210, 75, Math.min(r, 65), 0, Math.PI*2);
-  ctx.fillStyle = currentTheme === 'night' ? '#ef4444' : currentTheme === 'highkey' ? '#d97706' : '#fde68a';
+  ctx.fillStyle = currentTheme === 'night' ? '#ef4444' : currentTheme === 'highkey' ? '#0055a5' : '#fde68a';
   ctx.fill();
 }
 
@@ -2460,13 +2567,12 @@ function initCustom(type) {
 
 setTheme(currentTheme);
 renderHome();
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
