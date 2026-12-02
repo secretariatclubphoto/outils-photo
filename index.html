@@ -2,16 +2,16 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Boîte à Outils Photo - Image 2000</title>
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Fiches Techniques &amp; Mémentos - Image 2000</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0055a5">
+  <meta name="theme-color" id="metaThemeColor" content="#090b0f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Outils Photo">
+  <meta name="apple-mobile-web-app-title" content="Fiches Photo">
   <style>
     :root {
       --bg-page: #0b0d12;
@@ -27,6 +27,7 @@
       --text-main: #f3f4f6;
       --text-muted: #9ca3af;
       --border: rgba(255, 255, 255, 0.12);
+      --img-filter: brightness(0.94);
     }
 
     body.theme-highkey {
@@ -43,6 +44,7 @@
       --text-main: #0f172a;
       --text-muted: #475569;
       --border: rgba(15, 23, 42, 0.14);
+      --img-filter: none;
     }
 
     body.theme-night {
@@ -59,6 +61,7 @@
       --text-main: #fca5a5;
       --text-muted: #b91c1c;
       --border: rgba(239, 68, 68, 0.28);
+      --img-filter: sepia(100%) hue-rotate(-50deg) saturate(450%) brightness(0.68) contrast(1.1);
     }
 
     * {
@@ -85,14 +88,14 @@
     .app-shell {
       background: var(--bg-card);
       width: 100%;
-      max-width: 560px;
+      max-width: 960px;
       min-height: 100dvh;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
     }
 
-    @media (min-width: 561px) {
+    @media (min-width: 641px) {
       body { padding: 14px; }
       .app-shell {
         min-height: calc(100dvh - 28px);
@@ -126,8 +129,14 @@
       gap: 6px;
     }
 
-    .guide-link {
-      text-decoration: none;
+    .top-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
       background: var(--accent-soft);
       color: var(--accent);
       border: 1px solid var(--accent);
@@ -136,8 +145,15 @@
       min-height: 36px;
       display: inline-flex;
       align-items: center;
+      gap: 5px;
       font-size: 0.74rem;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-install {
@@ -149,9 +165,9 @@
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 99px;
-      padding: 7px 13px;
-      min-height: 42px;
-      font-size: 0.78rem;
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 2px 8px rgba(0, 85, 165, 0.35);
@@ -177,7 +193,7 @@
       border: none;
       border-radius: 99px;
       padding: 7px 10px;
-      min-height: 38px;
+      min-height: 36px;
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
@@ -186,6 +202,37 @@
     .t-btn.active {
       background: var(--accent);
       color: var(--accent-contrast);
+    }
+
+    /* Barre de progression hors-ligne */
+    .offline-bar {
+      display: none;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .offline-bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-input);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
     }
 
     #homeView {
@@ -316,15 +363,18 @@
       font-size: 1.2rem;
       color: var(--text-muted);
       cursor: pointer;
-      min-width: 42px;
-      min-height: 42px;
+      min-width: 40px;
+      min-height: 40px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
     .star-btn.fav { color: var(--accent); }
 
-    #toolView {
+    /* =========================================================================
+       ÉCRAN 2 : VISIONNEUSE INTERACTIVE (MÊME EN-TÊTE QUE #toolView)
+       ========================================================================= */
+    #viewerView {
       display: none;
       padding: 14px;
       flex: 1;
@@ -336,7 +386,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
@@ -348,10 +398,14 @@
       border-radius: 10px;
       padding: 8px 12px;
       min-height: 42px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .btn-back:hover {
+      border-color: var(--accent);
     }
 
     .quick-jump {
@@ -367,229 +421,222 @@
       outline: none;
     }
 
+    .viewer-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .panel-title {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--accent);
-      margin-bottom: 4px;
     }
 
     .panel-sub {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-      line-height: 1.4;
-    }
-
-    .field {
-      background: var(--bg-box);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 12px;
-      margin-bottom: 10px;
-    }
-
-    .field label {
-      display: flex;
-      justify-content: space-between;
       font-size: 0.8rem;
       color: var(--text-muted);
-      margin-bottom: 6px;
     }
 
-    select, input[type="number"], input[type="date"], textarea {
-      width: 100%;
-      min-height: 44px;
-      background: var(--bg-input);
-      color: var(--text-main);
+    .viewer-card {
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 10px;
-      font-size: 16px;
-      outline: none;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    @media (max-width: 640px) {
-      .cat-grid,
-      .row-2 {
-        grid-template-columns: 1fr;
-      }
-
-      .top-bar {
-        gap: 8px;
-      }
-
-      .theme-switch {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .t-btn {
-        flex: 1;
-        min-height: 42px;
-      }
-    }
-
-    .stat-box {
+      border-radius: 14px;
+      overflow: hidden;
       background: var(--bg-box);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 13px;
+    }
+
+    @keyframes blinkBanner {
+      0%, 49% { background-color: var(--accent); color: var(--accent-contrast); }
+      50%, 100% { background-color: var(--bg-input); color: var(--accent); }
+    }
+    body.theme-night .top-banner {
+      animation: none;
+      background-color: #1a0303;
+      color: #ef4444;
+      border-bottom: 1px solid var(--border);
+    }
+    .top-banner {
+      width: 100%;
+      padding: 7px 12px;
       text-align: center;
-      margin-bottom: 10px;
-    }
-
-    .stat-box.primary {
-      border-color: var(--sharp);
-      background: var(--sharp-soft);
-    }
-
-    .stat-lbl {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .stat-val {
-      font-size: 1.3rem;
       font-weight: 700;
-      margin: 4px 0 3px;
-      color: var(--text-main);
+      font-size: 0.86rem;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+      animation: blinkBanner 2s infinite;
     }
 
-    .stat-box.primary .stat-val { color: var(--sharp); }
-    .stat-sub { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; }
-
-    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 8px 12px;
-      min-height: 42px;
-      display: inline-flex;
-      align-items: center;
-      border-radius: 9px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .chip.selected {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .btn-action {
+    .container {
+      position: relative;
+      display: block;
       width: 100%;
-      min-height: 46px;
+      min-height: 200px;
+      background: var(--bg-input);
+      touch-action: pan-y;
+      user-select: none;
+    }
+    img#mainImage {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      filter: var(--img-filter);
+      transition: filter 0.2s;
+    }
+    svg#overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .hotspot {
+      fill: rgba(245, 158, 11, 0);
+      stroke: rgba(245, 158, 11, 0);
+      stroke-width: 0.5;
+      vector-effect: non-scaling-stroke;
+      cursor: pointer;
+      transition: fill 0.2s, stroke 0.2s;
+    }
+    .hotspot:hover, .hotspot:active {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+      stroke-width: 1.5;
+    }
+
+    .side-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      background: rgba(9, 11, 15, 0.55);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+    }
+    .side-arrow:hover, .side-arrow:active {
       background: var(--accent);
       color: var(--accent-contrast);
-      border: none;
-      border-radius: 11px;
-      padding: 12px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 4px;
+      border-color: var(--accent);
     }
+    #prevBtn { left: 8px; }
+    #nextBtn { right: 8px; }
 
-    .cam-stage {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #0b0e14;
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-      height: 260px;
-    }
-
-    .cam-stage video {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-    }
-
-    .cam-stage canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .cam-note {
-      font-size: 0.75rem;
+    .viewer-footer {
+      font-size: 0.74rem;
       color: var(--text-muted);
-      margin-top: 7px;
-      text-align: center;
-      line-height: 1.4;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      background: var(--bg-bar);
     }
 
-    canvas.tool-canvas {
-      width: 100%;
-      background: var(--bg-input);
+    .loader-box {
+      background: var(--bg-box);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      display: block;
-      touch-action: none;
-      margin-bottom: 8px;
-    }
-
-    table.matrix {
-      width: 100%;
-      min-width: 340px;
-      border-collapse: collapse;
-      font-size: 0.75rem;
-      margin-top: 6px;
-    }
-    table.matrix th, table.matrix td {
-      border: 1px solid var(--border);
-      padding: 7px 4px;
+      border-radius: 13px;
+      padding: 28px 16px;
       text-align: center;
-    }
-    table.matrix th {
-      background: var(--accent-soft);
-      color: var(--accent);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 14px;
     }
 
-    #torchOverlay {
+    /* Modale zoom plein écran */
+    .zoom-modal {
       display: none;
       position: fixed;
       inset: 0;
-      max-height: 92dvh;
-      margin: auto;
       z-index: 9999;
+      background: rgba(5, 8, 15, 0.96);
       flex-direction: column;
-      justify-content: center;
+    }
+    body.theme-night .zoom-modal {
+      background: #000000;
+    }
+    .zoom-toolbar {
+      display: flex;
       align-items: center;
-      padding: 20px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+    .zoom-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 45vw;
+    }
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zoom-level-badge {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+    }
+    .zoom-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+    }
+    .zoom-viewport:active { cursor: grabbing; }
+    #zoomImage {
+      max-width: 96vw;
+      max-height: 86vh;
+      object-fit: contain;
+      transform-origin: center center;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: var(--img-filter);
+    }
+
+    @media (max-width: 640px) {
+      .cat-grid { grid-template-columns: 1fr; }
+      .theme-switch { width: 100%; justify-content: space-between; }
+      .t-btn { flex: 1; min-height: 40px; }
     }
   </style>
 </head>
 <body>
-<div id="torchOverlay">
-  <button onclick="closeTorch()" style="min-height:46px;padding:12px 24px;border-radius:99px;border:2px solid #000;background:#fff;color:#000;font-weight:700;font-size:1rem;cursor:pointer">✕ Éteindre la lampe</button>
-</div>
 
 <div class="app-shell">
   <div class="top-bar">
-    <h1>📷 Boîte à Outils <a href="./guide.html" class="guide-link" title="Mode d'emploi">📖 Guide</a></h1>
-    <button type="button" id="installAppBtn" class="btn-install" aria-label="Installer l'application">📲 Installer l'appli</button>
+    <h1>📷 Fiches Techniques</h1>
+    <div class="top-actions">
+      <button type="button" id="installAppBtn" class="btn-install" aria-label="Installer l'application">📲 Installer</button>
+      <button type="button" id="offlineBtn" class="pill-btn" onclick="preloadAllImagesOffline()" title="Télécharger toutes les fiches hors-ligne">📥 Hors-ligne</button>
+      <button type="button" id="syncBtn" class="pill-btn" onclick="loadCatalogs(true)" title="Actualiser depuis Google Sheets">↻ Synchro</button>
+    </div>
     <div class="theme-switch" role="group">
       <button class="t-btn" id="btnHighKey" onclick="setTheme('highkey')">☀️ Clair</button>
       <button class="t-btn active" id="btnLowKey" onclick="setTheme('lowkey')">🌑 Sombre</button>
@@ -597,35 +644,110 @@
     </div>
   </div>
 
-  <!-- ÉCRAN 1 : CHOIX AU DÉBUT -->
-  <div id="homeView">
+  <!-- État de chargement -->
+  <div id="loaderBox" class="loader-box">
+    Chargement des fiches techniques depuis la base du club...
+  </div>
+
+  <!-- ÉCRAN 1 : ACCUEIL IDENTIQUE À BOÎTE À OUTILS PHOTO -->
+  <div id="homeView" style="display:none;">
+    <div class="offline-bar" id="offlineBar">
+      <div class="offline-bar-header">
+        <span id="offlineStatusText">Préparation du cache hors-ligne...</span>
+        <span id="offlineCounter">0 / 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="offlineProgressFill"></div>
+      </div>
+    </div>
+
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Rechercher (Caméra, Posemètre, AR, Spirale, Lune...)" oninput="renderHome()">
+      <input type="text" id="searchInput" placeholder="Rechercher une fiche (Halo, Arc-en-ciel, Exposition, Macro...)" oninput="renderHome()">
       <button class="clear-search" onclick="document.getElementById('searchInput').value='';renderHome()">✕</button>
     </div>
 
     <div class="cat-grid" id="catGrid"></div>
 
     <div class="tools-list-header">
-      <span id="listTitle">Tous les outils</span>
+      <span id="listTitle">Tous les thèmes &amp; fiches</span>
       <span id="listCount">--</span>
     </div>
     <div class="tool-grid" id="toolGrid"></div>
   </div>
 
-  <!-- ÉCRAN 2 : CALCULATEUR ACTIF -->
-  <div id="toolView">
+  <!-- ÉCRAN 2 : VISIONNEUSE ACTIVE -->
+  <div id="viewerView">
     <div class="tool-nav-top">
       <button class="btn-back" onclick="goHome()">← Choix</button>
-      <select class="quick-jump" id="quickJump" onchange="openTool(this.value)"></select>
-      <button class="star-btn" id="activeFavBtn" onclick="toggleActiveFav()">☆</button>
+      <button class="btn-back" id="backLevelBtn" onclick="goBackLevel()" style="display:none;">↑ Thème</button>
+      <select class="quick-jump" id="quickJump" onchange="openItemById(this.value)"></select>
+      <button class="star-btn" id="activeFavBtn" onclick="toggleActiveFav()" title="Ajouter aux favoris">☆</button>
     </div>
-    <div id="toolBody"></div>
+
+    <div class="viewer-header-row">
+      <div>
+        <div class="panel-title" id="viewerTitle">--</div>
+        <div class="panel-sub" id="viewerSub">--</div>
+      </div>
+      <button class="pill-btn" onclick="openZoomModal()">🔍 Zoom plein écran</button>
+    </div>
+
+    <div class="viewer-card">
+      <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES DE L'IMAGE</div>
+
+      <div class="container" id="viewerContainer">
+        <button class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
+        <img id="mainImage" src="" alt="Fiche technique - Photo Club Image 2000">
+        <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        <button class="side-arrow" id="nextBtn" onclick="navigateSibling(1)" title="Fiche suivante">›</button>
+      </div>
+
+      <div class="viewer-footer">
+        <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
+        <span>Photo Club Image 2000</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE ZOOM PLEIN ÉCRAN -->
+<div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="Zoom plein écran">
+  <div class="zoom-toolbar">
+    <span class="zoom-title" id="zoomTitle">Fiche technique</span>
+    <div class="zoom-controls">
+      <button class="btn-back" onclick="changeZoom(-0.35)">−</button>
+      <span class="zoom-level-badge" id="zoomLevelBadge">100%</span>
+      <button class="btn-back" onclick="changeZoom(0.35)">+</button>
+      <button class="btn-back" onclick="resetZoom()">100%</button>
+      <button class="pill-btn" onclick="closeZoomModal()">✕ Fermer</button>
+    </div>
+  </div>
+  <div class="zoom-viewport" id="zoomViewport">
+    <img id="zoomImage" src="" alt="Fiche technique agrandie">
   </div>
 </div>
 
 <script>
-// --- INSTALLATION NATIVE ANDROID (WebAPK) ---
+// =========================================================================
+// CONFIGURATION & STOCKAGE LOCAL
+// =========================================================================
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3W3tSLhq2Qkw51snuP5vCnlpHnng3GgLW4blsFaADnpZ4iUhwPZeMwwmM30Fbphm/exec';
+const STORAGE_KEY = 'pci2000_fiches_cache_v1';
+const THEME_KEY = 'image2000_visual_theme';
+const FAV_KEY = 'image2000_fiches_favs_v2';
+const CACHE_NAME = 'pci2000-fiches-pwa-v2';
+
+let currentTheme = localStorage.getItem(THEME_KEY) || 'lowkey';
+let favorites = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+let CATALOGS = null;
+let ALL_ITEMS = [];
+let currentCat = 'all';
+let activeItem = null;
+let isPreloadingOffline = false;
+
+// =========================================================================
+// INSTALLATION PWA NATIVE
+// =========================================================================
 let deferredInstallPrompt = null;
 const installAppBtn = document.getElementById('installAppBtn');
 
@@ -641,9 +763,7 @@ if (installAppBtn) {
     deferredInstallPrompt.prompt();
     const { outcome } = await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
-    if (outcome === 'accepted') {
-      installAppBtn.classList.remove('visible');
-    }
+    if (outcome === 'accepted') installAppBtn.classList.remove('visible');
   });
 }
 
@@ -652,1084 +772,194 @@ window.addEventListener('appinstalled', () => {
   if (installAppBtn) installAppBtn.classList.remove('visible');
 });
 
-const THEME_KEY = 'image2000_visual_theme';
-let currentTheme = localStorage.getItem(THEME_KEY) || 'lowkey';
-
+// =========================================================================
+// GESTION DES 3 THÈMES (CLAIR, SOMBRE, NUIT)
+// =========================================================================
 function setTheme(theme) {
   currentTheme = theme;
   localStorage.setItem(THEME_KEY, theme);
   document.body.classList.remove('theme-highkey', 'theme-night');
-  if (theme === 'highkey') document.body.classList.add('theme-highkey');
-  if (theme === 'night') document.body.classList.add('theme-night');
+  const metaTheme = document.getElementById('metaThemeColor');
+
+  if (theme === 'highkey') {
+    document.body.classList.add('theme-highkey');
+    metaTheme.setAttribute('content', '#ffffff');
+  } else if (theme === 'night') {
+    document.body.classList.add('theme-night');
+    metaTheme.setAttribute('content', '#160303');
+  } else {
+    metaTheme.setAttribute('content', '#090b0f');
+  }
 
   document.getElementById('btnHighKey').classList.toggle('active', theme === 'highkey');
   document.getElementById('btnLowKey').classList.toggle('active', theme === 'lowkey');
   document.getElementById('btnNight').classList.toggle('active', theme === 'night');
-
-  if (activeTool && activeTool.custom === 'moon') calcMoonCustom();
-  if (activeTool && activeTool.custom === 'studio') drawSt();
-  if (activeTool && activeTool.custom === 'focusChart') drawFocusChart();
-  if (activeTool && activeTool.custom === 'compo') drawCompo();
 }
 
-const CATEGORIES = [
-  { id: 'all', label: '🧭 Tous les outils' },
-  { id: 'cam', label: '📷 Outils Caméra Live' },
-  { id: 'fav', label: '⭐ Mes favoris' },
-  { id: 'ephem', label: '🌅 Éphémérides & Ciel' },
-  { id: 'expo', label: '⏳ Expo, ND & Scènes' },
-  { id: 'optique', label: '📐 Optique, PdC & Macro' },
-  { id: 'compo', label: '🎨 Compo, Drone & Studio' },
-  { id: 'labo', label: '🖼️ Labo & Utilitaires' }
-];
-
-const TOOLS = [
-  // --- OUTILS CAMÉRA & CAPTEURS (5 outils) ---
-  { id: 'camMeter', cat: 'expo', isCam: true, title: '📷 Posemètre Caméra & Viseur Live', desc: 'Mesure EV en direct via caméra + cadre focale + grilles de compo', custom: 'camMeter' },
-  { id: 'arSun', cat: 'ephem', isCam: true, title: '🧭 Viseur Soleil & Lune AR (Boussole)', desc: 'Repérage en direct de l’axe solaire/lunaire par caméra et boussole', custom: 'arSun' },
-  { id: 'camLevel', cat: 'optique', isCam: true, title: '📐 Inclinomètre & Horizon Caméra', desc: 'Niveau à bulle numérique et angle de bascule (°) temps réel', custom: 'camLevel' },
-  { id: 'camColor', cat: 'compo', isCam: true, title: '🎨 Pipette Couleurs & Harmonies Live', desc: 'Analyse en direct la couleur visée et sa complémentaire', custom: 'camColor' },
-  { id: 'compoGuides', cat: 'compo', isCam: true, title: '🖼️ Guides Composition & Spirales Live', desc: 'Tiers, Spirale Fibonacci (4 sens), Nombre d’Or, Triangles en direct', custom: 'compo' },
-
-  // --- ÉPHÉMÉRIDES & CIEL ---
-  { id: 'sunMoon', cat: 'ephem', title: '🌅 Éphémérides Soleil & Heure Dorée', desc: 'Lever, coucher, heure dorée, heure bleue et crépuscules', custom: 'ephem' },
-  {
-    id: 'moonPhase', cat: 'ephem', title: '🌕 Calendrier & Illumination Lunaire', desc: 'Âge de la Lune, % éclairé et phase exacte à une date',
-    fields: [{ id: 'days', label: 'Décalage en jours depuis aujourd’hui', type: 'number', val: 0, min: -60, max: 60 }],
-    calc: v => {
-      const d = new Date(Date.now() + v.days * 86400000);
-      const synodic = 29.53058867;
-      const knownNew = new Date('2026-01-18T19:52:00Z').getTime();
-      const age = (((d.getTime() - knownNew) / 86400000) % synodic + synodic) % synodic;
-      const illum = Math.round((1 - Math.cos((age / synodic) * 2 * Math.PI)) * 50);
-      const name = age < 1.8 ? '🌑 Nouvelle Lune' : age < 7.4 ? '🌒 Premier Croissant' : age < 9.2 ? '🌓 Premier Quartier' : age < 14.8 ? '🌔 Gibbeuse Croissante' : age < 16.6 ? '🌕 Pleine Lune' : age < 22.1 ? '🌖 Gibbeuse Décroissante' : age < 23.9 ? '🌗 Dernier Quartier' : '🌘 Dernier Croissant';
-      return {
-        mainLbl: d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }),
-        mainVal: `${name} (${illum}%)`,
-        mainSub: `Âge du cycle lunaire : ${age.toFixed(1)} jours / 29,5`,
-        s1Lbl: 'Voie lactée', s1Val: illum < 25 ? '✅ Ciel noir idéal' : '⚠️ Lune gênante',
-        s2Lbl: 'Exposition Looney', s2Val: illum > 80 ? 'f/11 • 1/ISO' : 'f/5.6 – f/8'
-      };
-    }
-  },
-  {
-    id: 'milkyWay', cat: 'ephem', title: '🌌 Visibilité Voie Lactée (Centre Galactique)', desc: 'Meilleure fenêtre d’observation selon le mois (France / Provence)',
-    fields: [
-      { id: 'month', label: 'Mois de l’année', type: 'select', opts: [['1','Janvier'],['2','Février'],['3','Mars'],['4','Avril'],['5','Mai'],['6','Juin',1],['7','Juillet'],['8','Août'],['9','Septembre'],['10','Octobre'],['11','Novembre'],['12','Décembre']] }
-    ],
-    calc: v => {
-      const info = {
-        1: ['Non visible (derrière le Soleil)', 'Attendre fin février à l’aube', 'Sud-Est'],
-        2: ['Fin de nuit (05h00 – 06h30)', 'Arche basse au Sud-Est avant l’aube', 'Sud-Est'],
-        3: ['Deuxième partie de nuit (03h30 – 06h00)', 'Belle arche inclinée au Sud-Est', 'Sud-Est'],
-        4: ['Milieu à fin de nuit (02h00 – 05h30)', 'Centre galactique bien dégagé', 'Sud-Est → Sud'],
-        5: ['Milieu de nuit (00h30 – 04h30)', 'Période idéale en Camargue / Alpilles', 'Sud-Est → Sud'],
-        6: ['Toute la nuit (23h30 – 04h00)', 'Saison reine : cœur très haut au Sud', 'Sud'],
-        7: ['Début à milieu de nuit (23h00 – 03h30)', 'Très haute dès la nuit astronomique', 'Sud → Sud-Ouest'],
-        8: ['Première partie de nuit (22h00 – 02h30)', 'Verticale plein Sud dès 22h30', 'Sud → Sud-Ouest'],
-        9: ['Début de soirée (21h00 – 00h30)', 'Plonge vers le Sud-Ouest en soirée', 'Sud-Ouest'],
-        10: ['Crépuscule (20h00 – 22h30)', 'Dernières lueurs basses au Sud-Ouest', 'Sud-Ouest'],
-        11: ['Très basse au crépuscule', 'Difficile, privilégier Orion / Pléiades', 'Ouest'],
-        12: ['Invisible (conjonction solaire)', 'Ciel d’hiver : Orion et nébuleuses', 'Sud']
-      }[v.month];
-      return {
-        mainLbl: 'Fenêtre d’observation optimale', mainVal: info[0], mainSub: info[1],
-        s1Lbl: 'Direction boussole', s1Val: info[2],
-        s2Lbl: 'Focale conseillée', s2Val: '14 mm – 24 mm f/1.8'
-      };
-    }
-  },
-  {
-    id: 'tides', cat: 'ephem', title: '🌊 Coeffs & Horaires de Marées (Côte)', desc: 'Estimation marnage et impact photo pose longue / estran',
-    fields: [
-      { id: 'coeff', label: 'Coefficient de marée (20 à 120)', type: 'number', val: 85, min: 20, max: 120 },
-      { id: 'med', label: 'Secteur côtier', type: 'select', opts: [['0','Méditerranée / Camargue (marnage ~0,3m)',1],['1','Atlantique / Manche (marnage fort)']] }
-    ],
-    calc: v => ({
-      mainLbl: v.med ? (v.coeff >= 90 ? '🌊 Grande marée (Vive-eau)' : '🌊 Marée moyenne') : '🌊 Niveau influencé surtout par le vent',
-      mainVal: v.med ? `Marnage ~${(v.coeff * 0.08).toFixed(1)} m` : 'Marnage astronomique ~30 cm',
-      mainSub: v.med ? 'Cycle de 6h12 entre pleine mer et basse mer' : 'En Camargue, le Mistral baisse le niveau et le vent marin le monte',
-      s1Lbl: 'Sécurité rochers', s1Val: v.coeff >= 85 ? '⚠️ Remontée rapide' : 'Modérée',
-      s2Lbl: 'Reflets sable mouillé', s2Val: '1h après pleine mer'
-    })
-  },
-  {
-    id: 'azimuth', cat: 'ephem', title: '🧭 Azimut & Orientation Lumière', desc: 'Convertit un azimut en degrés vers direction et qualité de lumière',
-    fields: [
-      { id: 'azSun', label: 'Azimut du Soleil (°)', type: 'number', val: 250, min: 0, max: 360 },
-      { id: 'azSubj', label: 'Direction visée par l’appareil (°)', type: 'number', val: 160, min: 0, max: 360 }
-    ],
-    calc: v => {
-      const diff = Math.abs(((v.azSun - v.azSubj + 540) % 360) - 180);
-      const light = diff < 35 ? '☀️ Contre-jour direct (Silhouettes / Rim light)' : diff < 75 ? '🌗 Contre-jour latéral (Relief fort)' : diff < 115 ? '📐 Lumière rasante 90° (Texture maximale)' : '💡 Lumière frontale (Couleurs saturées)';
-      const dirs = ['Nord','Nord-Est','Est','Sud-Est','Sud','Sud-Ouest','Ouest','Nord-Ouest'];
-      const dirName = dirs[Math.round(v.azSun / 45) % 8];
-      return {
-        mainLbl: 'Angle lumière / axe optique', mainVal: `${Math.round(diff)}° (${light.split(' ')[1]})`,
-        mainSub: light,
-        s1Lbl: 'Position Soleil', s1Val: `${v.azSun}° (${dirName})`,
-        s2Lbl: 'Pare-soleil', s2Val: diff < 70 ? 'Indispensable' : 'Recommandé'
-      };
-    }
-  },
-  {
-    id: 'shadow', cat: 'ephem', title: '☀️ Longueur d’ombre portée solaire', desc: 'Calcule l’ombre d’un bâtiment ou relief selon la hauteur du soleil',
-    fields: [
-      { id: 'h', label: 'Hauteur de l’obstacle (m)', type: 'number', val: 15, min: 1, max: 500 },
-      { id: 'alt', label: 'Hauteur du soleil au-dessus horizon (°)', type: 'number', val: 25, min: 2, max: 85 }
-    ],
-    calc: v => {
-      const len = v.h / Math.tan((v.alt * Math.PI) / 180);
-      return {
-        mainLbl: 'Longueur de l’ombre au sol', mainVal: fmtM(len),
-        mainSub: `Ratio ombre / hauteur : ${(len / v.h).toFixed(2)}×`,
-        s1Lbl: 'Angle solaire', s1Val: `${v.alt}°`,
-        s2Lbl: 'Lumière', s2Val: v.alt < 15 ? 'Heure dorée rasante' : 'Lumière haute'
-      };
-    }
-  },
-  {
-    id: 'npf', cat: 'ephem', title: '🌌 Règle NPF (Étoiles ponctuelles)', desc: 'Temps de pose maximal avant filé stellaire',
-    fields: [
-      { id: 'w', label: 'Capteur', type: 'select', opts: [['36','Plein Format (36 mm)'],['22.3','APS-C Canon (22,3 mm)'],['23.5','APS-C Nikon/Sony (23,5 mm)'],['17.3','Micro 4/3 (17,3 mm)']] },
-      { id: 'mpx', label: 'Résolution (Mpx)', type: 'number', val: 24, min: 6, max: 150 },
-      { id: 'f', label: 'Focale (mm)', type: 'number', val: 20, min: 8, max: 400 },
-      { id: 'N', label: 'Ouverture', type: 'select', opts: [['1.4','f/1.4'],['1.8','f/1.8',1],['2','f/2'],['2.8','f/2.8'],['4','f/4']] }
-    ],
-    calc: v => {
-      const pxW = Math.sqrt((v.mpx * 1e6) * 1.5);
-      const pitch = (v.w / pxW) * 1000;
-      const t = (35 * v.N + 30 * pitch) / v.f;
-      return {
-        mainLbl: 'Temps de pose maximal NPF', mainVal: `${t.toFixed(1)} s`,
-        mainSub: `Photosite : ${pitch.toFixed(2)} µm`,
-        s1Lbl: 'ISO recommandé', s1Val: 'ISO 1600 – 3200',
-        s2Lbl: 'Mise au point', s2Val: 'Manuelle sur étoile (×10)'
-      };
-    }
-  },
-  {
-    id: 'rule500', cat: 'ephem', title: '✨ Règle des 500 & 300 (Astro rapide)', desc: 'Estimation mentale rapide du temps de pose voie lactée',
-    fields: [
-      { id: 'f', label: 'Focale (mm)', type: 'number', val: 16, min: 8, max: 200 },
-      { id: 'crop', label: 'Capteur', type: 'select', opts: [['1','Plein Format (×1)'],['1.5','APS-C (×1.5)'],['1.6','APS-C Canon (×1.6)'],['2','Micro 4/3 (×2)']] }
-    ],
-    calc: v => ({
-      mainLbl: 'Règle des 300 (capteurs > 24 Mpx)', mainVal: `${(300 / (v.f * v.crop)).toFixed(1)} s`,
-      mainSub: `Règle des 500 : ${(500 / (v.f * v.crop)).toFixed(1)} s`,
-      s1Lbl: 'Focale équivalente', s1Val: `${Math.round(v.f * v.crop)} mm`,
-      s2Lbl: 'Usage', s2Val: 'Grand-angle voie lactée'
-    })
-  },
-  { id: 'moonSize', cat: 'ephem', title: '🌕 Taille apparente Lune / Soleil', desc: 'Diamètre de l’astre sur le capteur et part du cadre', custom: 'moon' },
-  {
-    id: 'looney', cat: 'ephem', title: '🌓 Exposition Lune (Règle Looney 11)', desc: 'Réglages exacts selon la phase lunaire',
-    fields: [
-      { id: 'phase', label: 'Phase de la Lune', type: 'select', opts: [['11','Pleine Lune (f/11)',1],['8','Lune gibbeuse (f/8)'],['5.6','Premier / Dernier Quartier (f/5.6)'],['4','Fin croissant (f/4)'],['2.8','Éclipse totale / Lune rousse (f/2.8)']] },
-      { id: 'iso', label: 'Sensibilité ISO', type: 'select', opts: [['100','ISO 100',1],['200','ISO 200'],['400','ISO 400'],['800','ISO 800']] }
-    ],
-    calc: v => ({
-      mainLbl: 'Exposition recommandée', mainVal: `f/${v.phase} • ${v.phase === 2.8 ? '1 à 2 s (trépied)' : `1/${v.iso} s`}`,
-      mainSub: `À ISO ${v.iso} • Mesure spot sur la surface lunaire`,
-      s1Lbl: 'Balance des blancs', s1Val: 'Lumière du jour (5200K)',
-      s2Lbl: 'Piège classique', s2Val: 'Surexposition en mesure matricielle'
-    })
-  },
-  {
-    id: 'trails', cat: 'ephem', title: '💫 Durée de filé d’étoiles (Startrails)', desc: 'Angle de rotation des astres autour de l’étoile Polaire',
-    fields: [
-      { id: 'min', label: 'Durée totale cumulée (minutes)', type: 'number', val: 60, min: 5, max: 480 },
-      { id: 'pose', label: 'Durée de chaque pose unitaire (s)', type: 'number', val: 30, min: 5, max: 300 }
-    ],
-    calc: v => ({
-      mainLbl: 'Longueur de l’arc stellaire', mainVal: `${((v.min / 60) * 15).toFixed(1)}° d’arc`,
-      mainSub: `${Math.ceil((v.min * 60) / v.pose)} poses de ${v.pose} s à assembler (StarStaX)`,
-      s1Lbl: 'Rotation Terre', s1Val: '15° par heure',
-      s2Lbl: 'Intervalle inter-poses', s2Val: '1 s minimum'
-    })
-  },
-
-  // --- EXPOSITION, FILTRES ND & SCÈNES ---
-  { id: 'nd', cat: 'expo', title: '⏳ Pose longue & Filtres ND (30 stops)', desc: 'Calcul de temps avec cumul ND et minuteur Bulb', custom: 'nd' },
-  {
-    id: 'ndReverse', cat: 'expo', title: '🔍 Recherche inversée de filtre ND', desc: 'Trouve le filtre ND nécessaire pour obtenir une pose voulue',
-    fields: [
-      { id: 'tBase', label: 'Vitesse mesurée sans filtre', type: 'select', opts: [['0.002','1/500 s'],['0.004','1/250 s'],['0.008','1/125 s',1],['0.0166','1/60 s'],['0.0333','1/30 s'],['0.125','1/8 s']] },
-      { id: 'tWant', label: 'Temps de pose souhaité (secondes)', type: 'number', val: 15, min: 1, max: 600 }
-    ],
-    calc: v => {
-      const stops = Math.log2(v.tWant / v.tBase);
-      const ndFactor = Math.round(Math.pow(2, stops));
-      const nearest = stops <= 3.5 ? 'ND8 (3 stops)' : stops <= 6.5 ? 'ND64 (6 stops)' : stops <= 10.5 ? 'ND1000 (10 stops)' : 'ND1000 + ND64 (16 stops)';
-      return {
-        mainLbl: 'Densité de filtre requise', mainVal: `${stops.toFixed(1)} stops (ND${ndFactor})`,
-        mainSub: `Filtre standard le plus proche : ${nearest}`,
-        s1Lbl: 'Pose avec filtre proche', s1Val: `${(v.tBase * Math.pow(2, Math.round(stops))).toFixed(1)} s`,
-        s2Lbl: 'Astuce', s2Val: 'Fermer l’œilleton viseur (reflex)'
-      };
-    }
-  },
-  {
-    id: 'tri', cat: 'expo', title: '🎛️ Triangle d’exposition & EV', desc: 'Équilibre Ouverture / Vitesse / ISO et scène type',
-    fields: [
-      { id: 'N', label: 'Ouverture', type: 'select', opts: [['1.4','f/1.4'],['2','f/2'],['2.8','f/2.8'],['4','f/4',1],['5.6','f/5.6'],['8','f/8'],['11','f/11'],['16','f/16']] },
-      { id: 't', label: 'Vitesse', type: 'select', opts: [['0.0005','1/2000 s'],['0.002','1/500 s'],['0.008','1/125 s',1],['0.0333','1/30 s'],['0.25','1/4 s'],['1','1 s']] },
-      { id: 'iso', label: 'ISO', type: 'select', opts: [['100','ISO 100'],['200','ISO 200'],['400','ISO 400',1],['800','ISO 800'],['1600','ISO 1600'],['3200','ISO 3200'],['6400','ISO 6400']] }
-    ],
-    calc: v => {
-      const ev = Math.log2((v.N * v.N) / v.t) - Math.log2(v.iso / 100);
-      const scene = ev >= 14 ? 'Plein soleil / Neige' : ev >= 11 ? 'Ciel voilé / Ombre' : ev >= 8 ? 'Heure dorée / Couvert' : 'Heure bleue / Intérieur';
-      return {
-        mainLbl: 'Indice d’exposition (EV 100)', mainVal: `EV ${ev.toFixed(1)}`, mainSub: scene,
-        s1Lbl: 'Risque bougé', s1Val: v.t >= 0.03 ? 'Trépied conseillé' : 'Main levée OK',
-        s2Lbl: 'Bruit capteur', s2Val: v.iso >= 3200 ? 'Élevé' : 'Maîtrisé'
-      };
-    }
-  },
-  {
-    id: 'sunny16', cat: 'expo', title: '☀️ Posemètre Sunny 16 & Albédo', desc: 'Exposition sans cellule selon météo et surface (neige, sable...)',
-    fields: [
-      { id: 'sky', label: 'Conditions lumineuses', type: 'select', opts: [['16','Plein soleil net (f/16)',1],['11','Soleil légèrement voilé (f/11)'],['8','Nuageux lumineux (f/8)'],['5.6','Couvert épais / Ombre (f/5.6)'],['4','Crépuscule / Pluie (f/4)']] },
-      { id: 'albedo', label: 'Surface dominante (Albédo)', type: 'select', opts: [['-1','Neige fraîche / Sable blanc (+1 IL)'],['0','Tonalité moyenne / Feuillage (0 IL)',1],['1','Rocher sombre / Sous-bois (-1 IL)']] },
-      { id: 'iso', label: 'ISO choisi', type: 'select', opts: [['100','ISO 100',1],['200','ISO 200'],['400','ISO 400'],['800','ISO 800']] }
-    ],
-    calc: v => {
-      const spd = Math.round(v.iso * Math.pow(2, -v.albedo));
-      return {
-        mainLbl: 'Réglage manuel conseillé', mainVal: `f/${v.sky} • 1/${spd} s`,
-        mainSub: `À ISO ${v.iso} (correction albédo intégrée)`,
-        s1Lbl: 'Compensation boîtier', s1Val: v.albedo < 0 ? '+1 EV (éviter neige grise)' : v.albedo > 0 ? '-1 EV' : '0 EV',
-        s2Lbl: 'Fiabilité', s2Val: '100% autonome sans pile'
-      };
-    }
-  },
-  {
-    id: 'reciprocity', cat: 'expo', title: '🎞️ Écart de réciprocité (Argentique)', desc: 'Temps de pose corrigé pour pellicules N&B et Couleur (Schwarzschild)',
-    fields: [
-      { id: 'film', label: 'Pellicule argentique', type: 'select', opts: [['1.31','Ilford HP5+ / FP4+ (p=1.31)',1],['1.30','Kodak Tri-X 400 (p=1.30)'],['1.35','Kodak Portra 400 (p=1.35)'],['1.15','Ilford Delta 100 (p=1.15)'],['1.05','Fuji Acros 100 II (quasi nul)']] },
-      { id: 't', label: 'Temps mesuré par la cellule (s)', type: 'number', val: 10, min: 1, max: 300 }
-    ],
-    calc: v => {
-      const realT = v.t <= 1 ? v.t : Math.pow(v.t, v.film);
-      return {
-        mainLbl: 'Temps d’exposition réel sur film', mainVal: realT >= 60 ? `${Math.floor(realT/60)} min ${Math.round(realT%60)} s` : `${realT.toFixed(1)} s`,
-        mainSub: `Majoration : +${(realT - v.t).toFixed(1)} s due à la baisse de sensibilité chimique`,
-        s1Lbl: 'Temps cellule', s1Val: `${v.t} s`,
-        s2Lbl: 'Format', s2Val: '35mm / Moyen Format'
-      };
-    }
-  },
-  {
-    id: 'lightning', cat: 'expo', title: '⚡ Éclairs, Orages & Feux d’artifice', desc: 'Paramètres optimaux pour capturer la foudre ou les fusées',
-    fields: [
-      { id: 'type', label: 'Type de scène', type: 'select', opts: [['storm','Orage / Éclairs de nuit',1],['fireworks','Feux d’artifice'],['daystorm','Orage de jour (avec filtre ND)']] },
-      { id: 'dist', label: 'Distance estimée (km)', type: 'number', val: 5, min: 1, max: 40 }
-    ],
-    calc: v => {
-      if (v.type === 'fireworks') return {
-        mainLbl: 'Réglages Feux d’artifice', mainVal: 'f/8 – f/11 • 2 à 4 s • ISO 100',
-        mainSub: 'Déclencher dès le départ de la fusée, relâcher après l’éclatement',
-        s1Lbl: 'Mise au point', s1Val: 'Manuelle sur l’infini', s2Lbl: 'Stabilisation', s2Val: 'Désactivée sur trépied'
-      };
-      return {
-        mainLbl: v.type === 'daystorm' ? 'Orage de jour (+ ND64)' : 'Orage nocturne (Pose B / 10-15s)',
-        mainVal: v.dist < 5 ? 'f/8 • ISO 100 • 8 s' : 'f/5.6 • ISO 200 • 15 s',
-        mainSub: 'Enchaîner les poses en rafale lente avec intervalomètre',
-        s1Lbl: 'Sécurité', s1Val: v.dist < 3 ? '⚠️ Danger : abri voiture' : 'Distance correcte',
-        s2Lbl: 'Balance blancs', s2Val: '3800K – 4200K (ciel bleu)'
-      };
-    }
-  },
-  {
-    id: 'concert', cat: 'expo', title: '🎸 Concert & Spectacle vivant', desc: 'Vitesse anti-flou musiciens et gestion des LED saturées',
-    fields: [
-      { id: 'style', label: 'Dynamisme sur scène', type: 'select', opts: [['160','Acoustique / Jazz calme (1/160 s)'],['320','Pop / Théâtre en mouvement (1/320 s)',1],['640','Rock / Danse rapide (1/640 s)']] },
-      { id: 'N', label: 'Ouverture max objectif', type: 'select', opts: [['1.4','f/1.4'],['1.8','f/1.8'],['2.8','f/2.8',1],['4','f/4']] }
-    ],
-    calc: v => {
-      const isoEst = Math.round(1600 * (v.style / 250) * Math.pow(v.N / 2.8, 2));
-      return {
-        mainLbl: 'Réglages scène conseillés', mainVal: `1/${v.style} s • f/${v.N} • ISO ~${Math.min(25600, isoEst)}`,
-        mainSub: 'Mesure spot ou pondérée centrale sur le visage éclairé (-0,7 EV)',
-        s1Lbl: 'Piège projecteurs LED', s1Val: 'Éviter écrêtage canal Rouge/Bleu',
-        s2Lbl: 'Obturateur', s2Val: 'Mécanique (anti-banding LED)'
-      };
-    }
-  },
-  {
-    id: 'icm', cat: 'expo', title: '🎨 Flou créatif ICM (Mouvement)', desc: 'Temps de pose et geste selon le sujet (forêt, mer, ville)',
-    fields: [
-      { id: 'subj', label: 'Sujet ICM', type: 'select', opts: [['forest','Sous-bois / Arbres verticaux',1],['sea','Vagues / Horizon marin'],['city','Foules / Lumières urbaines']] }
-    ],
-    calc: v => {
-      const map = {
-        forest: ['1/4 s à 1/2 s • Filé vertical', 'Mouvement fluide vers le haut ou le bas, filtre ND8 en plein jour', 'f/11 – f/16', 'ISO 100'],
-        sea: ['1/2 s à 1 s • Panoramique horizontal', 'Suivre la ligne d’horizon à vitesse constante sans à-coup', 'f/11 – f/16', 'Filtre ND64'],
-        city: ['1/8 s à 1/2 s • Rotation ou zoom', 'Zooming continu pendant la pose sur sujet éclairé', 'f/8 – f/11', 'ISO 100']
-      }[v.subj];
-      return { mainLbl: 'Vitesse & Geste ICM', mainVal: map[0], mainSub: map[1], s1Lbl: 'Ouverture', s1Val: map[2], s2Lbl: 'Sensibilité', s2Val: map[3] };
-    }
-  },
-  {
-    id: 'tl', cat: 'expo', title: '⏱️ Intervalomètre Time-lapse', desc: 'Intervalle entre vues, nombre de photos et poids SD',
-    fields: [
-      { id: 'vid', label: 'Durée vidéo finale (s)', type: 'number', val: 15, min: 1 },
-      { id: 'fps', label: 'Cadence vidéo', type: 'select', opts: [['24','24 fps'],['25','25 fps',1],['30','30 fps'],['60','60 fps']] },
-      { id: 'real', label: 'Durée réelle de prise de vue (min)', type: 'number', val: 30, min: 1 },
-      { id: 'mb', label: 'Poids moyen d’un RAW (Mo)', type: 'number', val: 25, min: 1 }
-    ],
-    calc: v => {
-      const shots = Math.ceil(v.vid * v.fps);
-      const inter = (v.real * 60) / shots;
-      return {
-        mainLbl: 'Intervalle entre 2 photos', mainVal: `${inter.toFixed(1)} s`,
-        mainSub: `Pose max conseillée (règle 180°) : ${(inter * 0.5).toFixed(1)} s`,
-        s1Lbl: 'Total déclenchements', s1Val: `${shots} vues`,
-        s2Lbl: 'Espace carte SD', s2Val: `${((shots * v.mb) / 1024).toFixed(1)} Go`
-      };
-    }
-  },
-  {
-    id: 'pan', cat: 'expo', title: '🏎️ Vitesse de filé (Action / Sport)', desc: 'Vitesse idéale pour figer le sujet et filer le fond',
-    fields: [
-      { id: 'spd', label: 'Vitesse du sujet (km/h)', type: 'number', val: 90, min: 5, max: 400 },
-      { id: 'dist', label: 'Distance au sujet (m)', type: 'number', val: 20, min: 2, max: 500 },
-      { id: 'f', label: 'Focale utilisée (mm)', type: 'number', val: 200, min: 16, max: 800 }
-    ],
-    calc: v => {
-      const t = Math.max(1/1000, Math.min(1/10, (v.dist / (v.spd * 0.277)) * (100 / v.f) * 0.015));
-      const denom = Math.round(1 / t);
-      return {
-        mainLbl: 'Vitesse de filé recommandée', mainVal: `1/${denom} s`,
-        mainSub: 'Activer la stabilisation mode 2 (filé horizontal)',
-        s1Lbl: 'Vitesse sujet', s1Val: `${(v.spd * 0.277).toFixed(1)} m/s`,
-        s2Lbl: 'Difficulté suivi', s2Val: denom < 60 ? 'Élevée (monopode)' : 'Modérée'
-      };
-    }
-  },
-  {
-    id: 'shake', cat: 'expo', title: '✋ Vitesse anti-flou de bougé', desc: 'Vitesse minimale à main levée avec stabilisation IBIS/OIS',
-    fields: [
-      { id: 'f', label: 'Focale réelle (mm)', type: 'number', val: 200, min: 10, max: 800 },
-      { id: 'crop', label: 'Facteur capteur', type: 'select', opts: [['1','Plein Format (×1)'],['1.5','APS-C (×1.5)'],['1.6','APS-C Canon (×1.6)'],['2','Micro 4/3 (×2)']] },
-      { id: 'is', label: 'Gain stabilisation (stops IL)', type: 'select', opts: [['0','Sans stabilisation'],['2','2 stops'],['3','3 stops'],['4','4 stops'],['5','5 stops (IBIS+OIS)']] }
-    ],
-    calc: v => {
-      const baseDenom = v.f * v.crop;
-      const stabDenom = Math.max(2, Math.round(baseDenom / Math.pow(2, v.is * 0.7)));
-      return {
-        mainLbl: 'Vitesse minimale à main levée', mainVal: `1/${stabDenom} s`,
-        mainSub: `Sans stabilisation : 1/${Math.round(baseDenom)} s`,
-        s1Lbl: 'Focale équivalente', s1Val: `${Math.round(v.f * v.crop)} mm`,
-        s2Lbl: 'Gain réel appliqué', s2Val: `+${(v.is * 0.7).toFixed(1)} IL`
-      };
-    }
-  },
-  {
-    id: 'hdr', cat: 'expo', title: '🌗 Bracketing HDR (Plage dynamique)', desc: 'Nombre de vues et écart EV selon le contraste de scène',
-    fields: [
-      { id: 'evRange', label: 'Contraste de la scène', type: 'select', opts: [['10','Modéré (10 IL)'],['13','Fort contre-jour (13 IL)',1],['16','Intérieur + fenêtre plein soleil (16 IL)'],['18','Soleil direct dans le cadre (18 IL)']] },
-      { id: 'step', label: 'Pas de bracketing boîtier', type: 'select', opts: [['1','1 EV'],['2','2 EV',1],['3','3 EV']] }
-    ],
-    calc: v => {
-      const dynCapteur = 11;
-      let shots = Math.ceil(Math.max(0, v.evRange - dynCapteur) / v.step) + 1;
-      if (shots % 2 === 0) shots++;
-      shots = Math.max(3, shots);
-      return {
-        mainLbl: 'Séquence bracketing conseillée', mainVal: `${shots} vues à ±${v.step} EV`,
-        mainSub: `Couverture totale : ${dynCapteur + (shots - 1) * v.step} IL de dynamique`,
-        s1Lbl: 'Mode prise de vue', s1Val: 'Priorité Ouverture (Av)',
-        s2Lbl: 'ISO conseillé', s2Val: 'ISO 100 (natif)'
-      };
-    }
-  },
-  {
-    id: 'isoinv', cat: 'expo', title: '📉 Bruit ISO & ISO Invariance', desc: 'Comparaison montée ISO boîtier vs éclaircissement RAW',
-    fields: [
-      { id: 'gen', label: 'Génération de capteur', type: 'select', opts: [['1','Capteur récent BSI (ISO invariant dès 400/800)',1],['0','Capteur ancien (bruit de lecture élevé à bas ISO)']] },
-      { id: 'ev', label: 'Sous-exposition à rattraper (IL)', type: 'select', opts: [['1','+1 EV'],['2','+2 EV',1],['3','+3 EV'],['4','+4 EV']] }
-    ],
-    calc: v => ({
-      mainLbl: v.gen ? 'Stratégie : ISO natif (400/800)' : 'Stratégie : Monter l’ISO sur boîtier',
-      mainVal: v.gen ? 'Préserve les hautes lumières' : `Monter de +${v.ev} IL à la prise de vue`,
-      mainSub: v.gen ? 'Remonter l’exposition dans Lightroom donne le même bruit sans brûler les hautes lumières' : 'Évite le banding dans les ombres',
-      s1Lbl: 'Format obligatoire', s1Val: 'RAW 14 bits non compressé',
-      s2Lbl: 'Réduction bruit pose longue', s2Val: 'Désactiver en intervalomètre'
-    })
-  },
-  {
-    id: 'wild', cat: 'expo', title: '🦅 Distance sécurité animalière', desc: 'Focale requise selon la taille de l’animal et la distance',
-    fields: [
-      { id: 'size', label: 'Taille de l’animal (cm)', type: 'number', val: 80, min: 5, max: 400 },
-      { id: 'dist', label: 'Distance d’observation (m)', type: 'number', val: 25, min: 1, max: 500 },
-      { id: 'crop', label: 'Capteur', type: 'select', opts: [['1','Plein Format'],['1.6','APS-C Canon'],['1.5','APS-C Nikon/Sony'],['2','Micro 4/3']] }
-    ],
-    calc: v => ({
-      mainLbl: 'Focale minimale conseillée', mainVal: `${Math.round((12 * v.dist * 100) / (v.size * v.crop))} mm`,
-      mainSub: 'Pour que le sujet occupe 50% de la hauteur du cadre',
-      s1Lbl: 'Équivalent 24×36', s1Val: `${Math.round((12 * v.dist * 100) / v.size)} mm`,
-      s2Lbl: 'Distance sujet', s2Val: `${v.dist} m`
-    })
-  },
-  {
-    id: 'batt', cat: 'expo', title: '🔋 Autonomie batterie & Carte SD', desc: 'Estimation photos RAW restantes selon capacité et froid',
-    fields: [
-      { id: 'gb', label: 'Capacité carte SD (Go)', type: 'number', val: 64, min: 4, max: 1024 },
-      { id: 'mb', label: 'Poids moyen 1 RAW (Mo)', type: 'number', val: 28, min: 5, max: 120 },
-      { id: 'temp', label: 'Température extérieure', type: 'select', opts: [['1','Douce (> 15°C)',1],['0.75','Fraîche (0 à 10°C)'],['0.5','Froid / Gel (< 0°C)']] }
-    ],
-    calc: v => {
-      const maxRaw = Math.floor((v.gb * 930) / v.mb);
-      const shotsBatt = Math.round(550 * v.temp);
-      return {
-        mainLbl: 'Capacité carte en RAW', mainVal: `~${maxRaw} photos`,
-        mainSub: `Autonomie estimée 1 batterie : ~${shotsBatt} vues`,
-        s1Lbl: 'Batteries nécessaires', s1Val: `${Math.max(1, Math.ceil(maxRaw / shotsBatt))} batt.`,
-        s2Lbl: 'Marge sécurité', s2Val: 'Formater dans boîtier'
-      };
-    }
-  },
-
-  // --- OPTIQUE, PDC & MACRO ---
-  {
-    id: 'dof', cat: 'optique', title: '📐 Profondeur de champ & Hyperfocale', desc: 'Zone nette avant/arrière et distance hyperfocale',
-    fields: [
-      { id: 'coc', label: 'Capteur', type: 'select', opts: [['0.030','Plein Format 24×36'],['0.018','APS-C Canon (×1.6)'],['0.020','APS-C Nikon/Sony/Fuji (×1.5)'],['0.015','Micro 4/3 (×2.0)']] },
-      { id: 'f', label: 'Focale (mm)', type: 'number', val: 35, min: 8, max: 800 },
-      { id: 'N', label: 'Ouverture f/', type: 'select', opts: [['1.4','f/1.4'],['2','f/2'],['2.8','f/2.8'],['4','f/4'],['5.6','f/5.6'],['8','f/8',1],['11','f/11'],['16','f/16'],['22','f/22']] },
-      { id: 's', label: 'Distance sujet (m)', type: 'number', val: 3, min: 0.1, step: 0.1 }
-    ],
-    calc: v => {
-      const H = ((v.f * v.f) / (v.N * v.coc)) + v.f;
-      const sMm = v.s * 1000;
-      const near = ((sMm * (H - v.f)) / (H + sMm - 2 * v.f)) / 1000;
-      const far = (H - sMm <= 0) ? Infinity : ((sMm * (H - v.f)) / (H - sMm)) / 1000;
-      const dof = far === Infinity ? Infinity : far - near;
-      return {
-        mainLbl: 'Profondeur de champ totale', mainVal: far === Infinity ? 'Infinie (∞)' : fmtM(dof),
-        mainSub: `Hyperfocale : ${fmtM(H/1000)} (net dès ${fmtM(H/2000)})`,
-        s1Lbl: 'Limite nette avant', s1Val: fmtM(near),
-        s2Lbl: 'Limite nette arrière', s2Val: fmtM(far)
-      };
-    }
-  },
-  { id: 'dofTable', cat: 'optique', title: '📋 Table croisée Hyperfocale & PdC', desc: 'Matrice multi-focales et multi-ouvertures pour lecture rapide', custom: 'dofTable' },
-  {
-    id: 'bokehSim', cat: 'optique', title: '🫧 Simulateur de disque de Bokeh', desc: 'Taille relative du flou d’arrière-plan selon ouverture et distance',
-    fields: [
-      { id: 'f', label: 'Focale (mm)', type: 'number', val: 85, min: 14, max: 600 },
-      { id: 'N', label: 'Ouverture', type: 'select', opts: [['1.2','f/1.2'],['1.4','f/1.4'],['1.8','f/1.8',1],['2.8','f/2.8'],['4','f/4'],['5.6','f/5.6']] },
-      { id: 's', label: 'Distance sujet (m)', type: 'number', val: 2, min: 0.3, step: 0.2 },
-      { id: 'bg', label: 'Distance arrière-plan (m)', type: 'number', val: 10, min: 1, max: 200 }
-    ],
-    calc: v => {
-      const pupille = v.f / v.N;
-      const blurMm = pupille * (Math.max(0, v.bg - v.s) / v.bg);
-      return {
-        mainLbl: 'Diamètre du cercle de flou (Bokeh)', mainVal: `${blurMm.toFixed(1)} mm`,
-        mainSub: `Pupille d’entrée : ${pupille.toFixed(1)} mm`,
-        s1Lbl: 'Rendu arrière-plan', s1Val: blurMm > 25 ? 'Crémeux / Très fondu' : blurMm > 10 ? 'Doux modelé' : 'Structuré',
-        s2Lbl: 'Astuce', s2Val: 'Éloigner le sujet du fond'
-      };
-    }
-  },
-  {
-    id: 'tiltShift', cat: 'optique', title: '📐 Objectif à bascule (Tilt / Scheimpflug)', desc: 'Angle d’inclinaison pour une netteté du premier plan à l’infini',
-    fields: [
-      { id: 'f', label: 'Focale objectif Tilt-Shift (mm)', type: 'select', opts: [['17','17 mm'],['24','24 mm',1],['45','45 mm'],['50','50 mm'],['90','90 mm']] },
-      { id: 'h', label: 'Hauteur du boîtier au-dessus du sol (m)', type: 'number', val: 1.5, min: 0.2, max: 10, step: 0.1 }
-    ],
-    calc: v => {
-      const deg = Math.asin(Math.min(0.99, (v.f / 1000) / v.h)) * (180 / Math.PI);
-      return {
-        mainLbl: 'Angle de bascule (Tilt) requis', mainVal: `${deg.toFixed(1)}° vers le bas`,
-        mainSub: `Permet d’obtenir un sol net de 50 cm à l’infini dès f/5.6 – f/8`,
-        s1Lbl: 'Point de charnière (J)', s1Val: `${fmtM(v.h)} sous l’axe optique`,
-        s2Lbl: 'Avantage', s2Val: 'Évite f/22 et la diffraction'
-      };
-    }
-  },
-  {
-    id: 'bellows', cat: 'optique', title: '🪗 Soufflet macro (Bellows Factor)', desc: 'Grandissement et perte de lumière avec soufflet de tirage',
-    fields: [
-      { id: 'f', label: 'Focale objectif monté (mm)', type: 'number', val: 50, min: 20, max: 200 },
-      { id: 'draw', label: 'Tirage du soufflet (mm)', type: 'number', val: 120, min: 10, max: 400 }
-    ],
-    calc: v => {
-      const mag = v.draw / v.f;
-      const loss = 2 * Math.log2(1 + mag);
-      return {
-        mainLbl: 'Grandissement obtenu au soufflet', mainVal: `${mag.toFixed(2)}× (${mag.toFixed(1)}:1)`,
-        mainSub: `Compensation d’exposition : +${loss.toFixed(1)} IL (facteur ×${Math.pow(1 + mag, 2).toFixed(1)})`,
-        s1Lbl: 'Ouverture effective', s1Val: `f/${(5.6 * (1 + mag)).toFixed(1)} (à f/5.6)`,
-        s2Lbl: 'Éclairage', s2Val: 'Flash déporté obligatoire'
-      };
-    }
-  },
-  {
-    id: 'stack', cat: 'optique', title: '🐞 Pas pour Focus Stacking', desc: 'Incrément micrométrique et nombre de vues en macro',
-    fields: [
-      { id: 'coc', label: 'Capteur', type: 'select', opts: [['0.030','Plein Format'],['0.018','APS-C Canon'],['0.020','APS-C Nikon/Sony'],['0.015','Micro 4/3']] },
-      { id: 'm', label: 'Grandissement', type: 'select', opts: [['0.5','0,5× (1:2)'],['1','1,0× (1:1)',1],['2','2,0× (2:1)'],['3','3,0× (3:1)'],['5','5,0× (5:1)']] },
-      { id: 'N', label: 'Ouverture', type: 'select', opts: [['2.8','f/2.8'],['4','f/4'],['5.6','f/5.6',1],['8','f/8'],['11','f/11']] },
-      { id: 'd', label: 'Profondeur du sujet (mm)', type: 'number', val: 8, min: 0.5, step: 0.5 }
-    ],
-    calc: v => {
-      const dof = (2 * v.N * v.coc * (v.m + 1)) / (v.m * v.m);
-      const step = dof * 0.75;
-      return {
-        mainLbl: 'Pas du rail (chevauchement 25%)',
-        mainVal: step < 1 ? `${Math.round(step * 1000)} µm` : `${step.toFixed(2)} mm`,
-        mainSub: `PdC unitaire : ${dof.toFixed(3)} mm`,
-        s1Lbl: 'Nombre de prises', s1Val: `${Math.ceil(v.d / step) + 1} photos`,
-        s2Lbl: 'Ouverture effective', s2Val: `f/${(v.N * (1 + v.m)).toFixed(1)}`
-      };
-    }
-  },
-  {
-    id: 'tubes', cat: 'optique', title: '💍 Bagues-allonges & Perte lumière', desc: 'Grandissement gagné et perte d’exposition en IL',
-    fields: [
-      { id: 'f', label: 'Focale de l’objectif (mm)', type: 'number', val: 50, min: 20, max: 300 },
-      { id: 'ext', label: 'Épaisseur bagues-allonges (mm)', type: 'number', val: 36, min: 5, max: 150 },
-      { id: 'm0', label: 'Grandissement natif objectif', type: 'number', val: 0.15, min: 0, max: 1, step: 0.05 }
-    ],
-    calc: v => {
-      const mTot = v.m0 + (v.ext / v.f);
-      return {
-        mainLbl: 'Nouveau grandissement max', mainVal: `${mTot.toFixed(2)}×`,
-        mainSub: `Perte de lumière : -${(2 * Math.log2(1 + mTot)).toFixed(1)} IL`,
-        s1Lbl: 'Focale 50mm + 50mm bague', s1Val: 'Rapport 1:1',
-        s2Lbl: 'Mise au point infini', s2Val: 'Perdue (macro seule)'
-      };
-    }
-  },
-  {
-    id: 'diop', cat: 'optique', title: '🔍 Bonnette macro (Dioptries)', desc: 'Distance de travail et rapport avec lentille additionnelle',
-    fields: [
-      { id: 'd', label: 'Puissance bonnette (Dioptries)', type: 'select', opts: [['1','+1 dioptrie'],['2','+2 dioptries'],['3','+3 dioptries'],['4','+4 dioptries (Raynox DCR-150)'],['8','+8 dioptries (Raynox DCR-250)',1],['10','+10 dioptries']] },
-      { id: 'f', label: 'Focale objectif (mm)', type: 'number', val: 100, min: 35, max: 300 }
-    ],
-    calc: v => ({
-      mainLbl: 'Distance de mise au point (à l’infini)', mainVal: `${(100 / v.d).toFixed(1)} cm`,
-      mainSub: `Grandissement obtenu : ${((v.f / 1000) * v.d).toFixed(2)}× (sans perte de lumière)`,
-      s1Lbl: 'Avantage bonnette', s1Val: '0 IL perdu',
-      s2Lbl: 'Usage idéal', s2Val: 'Téléobjectif 70-200mm'
-    })
-  },
-  {
-    id: 'diff', cat: 'optique', title: '🔬 Seuil de diffraction optique', desc: 'Ouverture limite avant perte de piqué sur votre capteur',
-    fields: [
-      { id: 'w', label: 'Capteur', type: 'select', opts: [['36','Plein Format (36 mm)'],['22.3','APS-C Canon (22,3 mm)'],['23.5','APS-C Nikon/Sony (23,5 mm)'],['17.3','Micro 4/3 (17,3 mm)']] },
-      { id: 'mpx', label: 'Résolution capteur (Mpx)', type: 'number', val: 24, min: 6, max: 150 }
-    ],
-    calc: v => {
-      const pxW = Math.sqrt((v.mpx * 1e6) * 1.5);
-      const pitch = (v.w / pxW) * 1000;
-      const dla = (2 * pitch) / 1.34;
-      return {
-        mainLbl: 'Limite de diffraction (DLA)', mainVal: `f/${dla.toFixed(1)}`,
-        mainSub: `Taille d’un photosite : ${pitch.toFixed(2)} µm`,
-        s1Lbl: 'Zone de piqué optimal', s1Val: `f/5.6 – f/${Math.floor(dla)}`,
-        s2Lbl: 'Impact au-delà', s2Val: 'Adoucissement fin'
-      };
-    }
-  },
-  {
-    id: 'equiv', cat: 'optique', title: '🔭 Équivalence focale & Bokeh', desc: 'Conversion 24×36 de la focale et du flou d’arrière-plan',
-    fields: [
-      { id: 'crop', label: 'Capteur utilisé', type: 'select', opts: [['1','Plein Format (×1)'],['1.5','APS-C Nikon/Sony (×1.5)'],['1.6','APS-C Canon (×1.6)',1],['2','Micro 4/3 (×2)'],['0.79','Moyen Format (×0.79)']] },
-      { id: 'f', label: 'Focale réelle (mm)', type: 'number', val: 50, min: 8, max: 800 },
-      { id: 'N', label: 'Ouverture réelle', type: 'select', opts: [['1.4','f/1.4'],['1.8','f/1.8',1],['2.8','f/2.8'],['4','f/4'],['5.6','f/5.6']] }
-    ],
-    calc: v => {
-      const eqF = v.f * v.crop;
-      const fov = 2 * Math.atan(36 / (2 * eqF)) * (180 / Math.PI);
-      return {
-        mainLbl: 'Focale équivalente 24×36', mainVal: `${Math.round(eqF)} mm`,
-        mainSub: `Angle de champ diagonal : ${fov.toFixed(1)}°`,
-        s1Lbl: 'Bokeh équivalent FF', s1Val: `f/${(v.N * v.crop).toFixed(1)}`,
-        s2Lbl: 'Luminosité exposition', s2Val: `f/${v.N} (inchangée)`
-      };
-    }
-  },
-  {
-    id: 'fovSim', cat: 'optique', title: '📏 Champ de vision réel (FoV / AoV)', desc: 'Largeur et hauteur cadrée à une distance donnée',
-    fields: [
-      { id: 'f', label: 'Focale (mm)', type: 'number', val: 24, min: 10, max: 800 },
-      { id: 'crop', label: 'Capteur', type: 'select', opts: [['1','Plein Format (36×24)'],['1.6','APS-C Canon'],['1.5','APS-C Nikon/Sony'],['2','Micro 4/3']] },
-      { id: 'd', label: 'Distance au sujet (m)', type: 'number', val: 10, min: 0.2, max: 5000, step: 0.2 }
-    ],
-    calc: v => {
-      const wScene = (36 / (v.f * v.crop)) * v.d;
-      const hScene = (24 / (v.f * v.crop)) * v.d;
-      return {
-        mainLbl: 'Zone réelle couverte dans le cadre', mainVal: `${fmtM(wScene)} × ${fmtM(hScene)}`,
-        mainSub: `Angle de vue diagonal : ${(2 * Math.atan(43.26 / (2 * v.f * v.crop)) * (180 / Math.PI)).toFixed(1)}°`,
-        s1Lbl: 'Largeur cadrée', s1Val: fmtM(wScene),
-        s2Lbl: 'Hauteur cadrée', s2Val: fmtM(hScene)
-      };
-    }
-  },
-  {
-    id: 'comp', cat: 'optique', title: '⚖️ PdC comparée (2 focales)', desc: 'Démontre la PdC à cadrage identique entre deux focales',
-    fields: [
-      { id: 'f1', label: 'Focale A (mm)', type: 'number', val: 35, min: 14, max: 400 },
-      { id: 'f2', label: 'Focale B (mm)', type: 'number', val: 135, min: 14, max: 600 },
-      { id: 'N', label: 'Ouverture commune', type: 'select', opts: [['2.8','f/2.8',1],['4','f/4'],['5.6','f/5.6'],['8','f/8']] },
-      { id: 's1', label: 'Distance avec Focale A (m)', type: 'number', val: 2, min: 0.5, step: 0.5 }
-    ],
-    calc: v => {
-      const s2 = v.s1 * (v.f2 / v.f1);
-      const dof1 = (2 * v.N * 0.03 * v.s1 * v.s1 * 1000) / (v.f1 * v.f1);
-      const dof2 = (2 * v.N * 0.03 * s2 * s2 * 1000) / (v.f2 * v.f2);
-      return {
-        mainLbl: 'Profondeur de champ à cadrage égal', mainVal: `${fmtM(dof1)} vs ${fmtM(dof2)}`,
-        mainSub: `Reculer à ${fmtM(s2)} avec le ${v.f2}mm pour un cadrage identique`,
-        s1Lbl: `PdC au ${v.f1}mm`, s1Val: fmtM(dof1),
-        s2Lbl: `PdC au ${v.f2}mm`, s2Val: fmtM(dof2)
-      };
-    }
-  },
-  {
-    id: 'anam', cat: 'optique', title: '🎬 Désanamorphose cinéma', desc: 'Résolution finale et ratio après étirement anamorphique',
-    fields: [
-      { id: 'w', label: 'Largeur capteur (px)', type: 'number', val: 6000, min: 1000 },
-      { id: 'h', label: 'Hauteur capteur (px)', type: 'number', val: 4000, min: 1000 },
-      { id: 'fac', label: 'Facteur anamorphique', type: 'select', opts: [['1.33','1.33× (Sirui / Moment)',1],['1.5','1.5×'],['1.6','1.6×'],['2','2.0× (Cinéma Scope)']] }
-    ],
-    calc: v => {
-      const newW = Math.round(v.w * v.fac);
-      return {
-        mainLbl: 'Dimensions après désanamorphose', mainVal: `${newW} × ${v.h} px`,
-        mainSub: `Format panoramique : ${(newW / v.h).toFixed(2)}:1`,
-        s1Lbl: 'Mégapixels finaux', s1Val: `${((newW * v.h) / 1e6).toFixed(1)} Mpx`,
-        s2Lbl: 'Rendu optique', s2Val: 'Bokeh ovale & flare'
-      };
-    }
-  },
-  {
-    id: 'nodal', cat: 'optique', title: '🌐 Parallaxe & Point Nodal Pano', desc: 'Repère de réglage pour rail panoramique multi-images',
-    fields: [
-      { id: 'f', label: 'Focale utilisée (mm)', type: 'number', val: 24, min: 10, max: 200 },
-      { id: 'near', label: 'Premier plan proche (m)', type: 'number', val: 1.5, min: 0.3, step: 0.2 }
-    ],
-    calc: v => {
-      const shots360 = Math.ceil((360 / (2 * Math.atan(24 / (2 * v.f)) * 180 / Math.PI)) * 1.35);
-      return {
-        mainLbl: 'Vues pour panorama 360° (30% recouv.)', mainVal: `${shots360} photos`,
-        mainSub: v.near < 3 ? '⚠️ Premier plan proche : point nodal indispensable' : '✅ Sujet lointain : parallaxe négligeable',
-        s1Lbl: 'Rotation par vue', s1Val: `${Math.round(360 / shots360)}°`,
-        s2Lbl: 'Orientation boîtier', s2Val: 'Verticale (Portrait)'
-      };
-    }
-  },
-  { id: 'focusChart', cat: 'optique', title: '🎯 Mire calage Autofocus (Front/Back)', desc: 'Mire haute précision pour vérifier la netteté d’un objectif', custom: 'focusChart' },
-
-  // --- COMPO, DRONE & STUDIO ---
-  {
-    id: 'colorWheel', cat: 'compo', title: '🎨 Cercle Chromatique & Harmonies', desc: 'Trouve la couleur complémentaire ou triadique pour tes images',
-    fields: [
-      { id: 'hue', label: 'Teinte dominante de ta scène', type: 'select', opts: [['0','🔴 Rouge (0°)'],['30','🟠 Orange / Heure dorée (30°)',1],['60','🟡 Jaune (60°)'],['120','🟢 Vert forêt (120°)'],['195','🔵 Cyan / Mer (195°)'],['225','🌌 Bleu nuit (225°)'],['280','🟣 Violet / Lavande (280°)']] }
-    ],
-    calc: v => {
-      const comp = (v.hue + 180) % 360;
-      const names = { 0:'Rouge', 30:'Orange doré', 60:'Jaune', 120:'Vert', 180:'Cyan', 195:'Cyan profond', 210:'Bleu azur', 225:'Bleu nuit', 240:'Bleu roi', 280:'Violet', 300:'Magenta', 15:'Corail', 45:'Ambre', 100:'Vert pomme' };
-      const nearest = Object.keys(names).reduce((a, b) => Math.abs(b - comp) < Math.abs(a - comp) ? b : a);
-      return {
-        mainLbl: 'Couleur complémentaire (contraste max)', mainVal: `${names[nearest]} (${comp}°)`,
-        mainSub: `Triade harmonieuse : ${(v.hue + 120) % 360}° et ${(v.hue + 240) % 360}°`,
-        s1Lbl: 'Duo cinéma classique', s1Val: 'Orange & Teal (30° / 195°)',
-        s2Lbl: 'Conseil cadre', s2Val: '10% de couleur opposée suffit'
-      };
-    }
-  },
-  {
-    id: 'droneGsd', cat: 'compo', title: '🚁 Planificateur Drone (GSD & Surface)', desc: 'Résolution au sol (cm/px) et empreinte photo selon altitude',
-    fields: [
-      { id: 'alt', label: 'Altitude de vol (m — max légal 120m)', type: 'number', val: 60, min: 5, max: 120 },
-      { id: 'f', label: 'Focale équivalente 24×36 (mm)', type: 'select', opts: [['24','24 mm (DJI Air / Mavic grand-angle)',1],['28','28 mm'],['48','48 mm (Télé moyen 2×)'],['70','70 mm (Télé 3×)']] },
-      { id: 'mpx', label: 'Résolution capteur drone (Mpx)', type: 'number', val: 20, min: 12, max: 48 }
-    ],
-    calc: v => {
-      const wGround = (36 / v.f) * v.alt;
-      const hGround = (24 / v.f) * v.alt;
-      const pxW = Math.sqrt(v.mpx * 1e6 * 1.5);
-      const gsdCm = (wGround / pxW) * 100;
-      return {
-        mainLbl: 'Empreinte photo au sol', mainVal: `${fmtM(wGround)} × ${fmtM(hGround)}`,
-        mainSub: `Précision au sol (GSD) : ${gsdCm.toFixed(2)} cm / pixel`,
-        s1Lbl: 'Surface couverte', s1Val: `${Math.round(wGround * hGround)} m²`,
-        s2Lbl: 'Réglementation EU', s2Val: v.alt <= 120 ? '✅ Conforme (< 120m)' : '⚠️ Hors limite'
-      };
-    }
-  },
-  { id: 'studio', cat: 'compo', title: '💡 Générateur schéma Studio', desc: 'Placez sujet, boîtier et modeleurs au doigt + export PNG', custom: 'studio' },
-  {
-    id: 'flash', cat: 'compo', title: '⚡ Flash manuel (Nombre Guide)', desc: 'Distance optimale flash-sujet selon NG, ISO et puissance',
-    fields: [
-      { id: 'gn', label: 'Nombre Guide flash (à ISO 100)', type: 'number', val: 60, min: 5, max: 120 },
-      { id: 'iso', label: 'ISO', type: 'select', opts: [['100','ISO 100',1],['200','ISO 200'],['400','ISO 400'],['800','ISO 800']] },
-      { id: 'N', label: 'Ouverture', type: 'select', opts: [['2.8','f/2.8'],['4','f/4'],['5.6','f/5.6',1],['8','f/8'],['11','f/11']] },
-      { id: 'pow', label: 'Puissance flash', type: 'select', opts: [['1','1/1'],['0.5','1/2'],['0.25','1/4',1],['0.125','1/8'],['0.0625','1/16'],['0.03125','1/32']] }
-    ],
-    calc: v => {
-      const gnEff = v.gn * Math.sqrt(v.iso / 100) * Math.sqrt(v.pow);
-      return {
-        mainLbl: 'Distance optimale flash → sujet', mainVal: fmtM(gnEff / v.N),
-        mainSub: `Nombre Guide effectif : ${gnEff.toFixed(1)}`,
-        s1Lbl: 'Vitesse synchro max', s1Val: '1/200 s – 1/250 s',
-        s2Lbl: 'Avec softbox', s2Val: 'Retirer -1 à -1,5 IL'
-      };
-    }
-  },
-  {
-    id: 'ratio', cat: 'compo', title: '⚖️ Ratio d’éclairage Key / Fill', desc: 'Écart de puissance entre lumière principale et débouchage',
-    fields: [
-      { id: 'r', label: 'Ratio recherché', type: 'select', opts: [['1','1:1 (Doux / Beauté)'],['2','2:1 (Portrait naturel)'],['4','4:1 (Modelé classique)',1],['8','8:1 (Dramatique / Low-key)']] },
-      { id: 'key', label: 'Puissance Key Light', type: 'select', opts: [['1','1/1'],['0.5','1/2',1],['0.25','1/4'],['0.125','1/8']] }
-    ],
-    calc: v => {
-      const fillPow = v.key / v.r;
-      const frac = fillPow >= 1 ? '1/1' : `1/${Math.round(1 / fillPow)}`;
-      return {
-        mainLbl: 'Réglage Fill Light (Débouchage)', mainVal: `Puissance ${frac}`,
-        mainSub: `Différence de -${Math.log2(v.r).toFixed(1)} IL par rapport à la lumière principale`,
-        s1Lbl: 'Style rendu', s1Val: v.r >= 4 ? 'Contrasté sculpté' : 'Doux homogène',
-        s2Lbl: 'Alternative', s2Val: 'Réflecteur blanc/argent'
-      };
-    }
-  },
-  {
-    id: 'hss', cat: 'compo', title: '☀️ Synchro Haute Vitesse (HSS)', desc: 'Perte de portée du flash en plein soleil au-delà de 1/250s',
-    fields: [
-      { id: 'distBase', label: 'Portée normale à 1/250 s (m)', type: 'number', val: 6, min: 1, max: 30 },
-      { id: 'spd', label: 'Vitesse choisie en HSS', type: 'select', opts: [['1','1/500 s (-1 IL)'],['2','1/1000 s (-2 IL)',1],['3','1/2000 s (-3 IL)'],['4','1/4000 s (-4 IL)']] }
-    ],
-    calc: v => ({
-      mainLbl: 'Portée maximale en HSS', mainVal: fmtM(v.distBase / Math.pow(Math.sqrt(2), v.spd + 1)),
-      mainSub: `Perte totale : -${v.spd + 1} IL (éclairs pulsés continus)`,
-      s1Lbl: 'Astuce plein soleil', s1Val: 'Filtre ND8 + synchro 1/200s',
-      s2Lbl: 'Avantage filtre ND', s2Val: 'Conserve 100% puissance flash'
-    })
-  },
-  {
-    id: 'invsq', cat: 'compo', title: '📉 Loi en carré inverse (Groupe)', desc: 'Chute de lumière entre le 1er rang et le fond',
-    fields: [
-      { id: 'd1', label: 'Distance flash → 1er sujet (m)', type: 'number', val: 2, min: 0.5, step: 0.5 },
-      { id: 'd2', label: 'Distance flash → sujet fond (m)', type: 'number', val: 4, min: 1, step: 0.5 }
-    ],
-    calc: v => {
-      const lossStops = 2 * Math.log2(v.d2 / v.d1);
-      return {
-        mainLbl: 'Perte de lumière sur le fond', mainVal: `${lossStops > 0 ? '-' : '+'}${Math.abs(lossStops).toFixed(1)} IL`,
-        mainSub: lossStops > 1.5 ? '⚠️ Écart fort : reculez le flash pour homogénéiser' : '✅ Éclairage homogène sur tout le groupe',
-        s1Lbl: 'Règle d’or', s1Val: 'Flash plus loin = lumière plus égale',
-        s2Lbl: 'Rapport distances', s2Val: `×${(v.d2 / v.d1).toFixed(1)}`
-      };
-    }
-  },
-  {
-    id: 'recul', cat: 'compo', title: '📐 Distance de recul studio', desc: 'Recul nécessaire dans le local selon focale et cadrage',
-    fields: [
-      { id: 'f', label: 'Focale utilisée (mm)', type: 'number', val: 85, min: 24, max: 200 },
-      { id: 'crop', label: 'Capteur', type: 'select', opts: [['1','Plein Format'],['1.6','APS-C Canon'],['1.5','APS-C Nikon/Sony']] },
-      { id: 'h', label: 'Hauteur à cadrer (m)', type: 'select', opts: [['0.5','Buste (0,5 m)'],['1.1','Plan américain (1,1 m)'],['1.9','Portrait en pied (1,9 m)',1]] }
-    ],
-    calc: v => {
-      const dist = (v.h * v.f * v.crop) / 36;
-      return {
-        mainLbl: 'Recul boîtier → sujet requis', mainVal: fmtM(dist),
-        mainSub: `Prévoir +1,5 m derrière le sujet pour le fond (total : ${fmtM(dist + 1.5)})`,
-        s1Lbl: 'Cadrage', s1Val: 'Boîtier vertical',
-        s2Lbl: 'Focale équivalente', s2Val: `${Math.round(v.f * v.crop)} mm`
-      };
-    }
-  },
-  {
-    id: 'fzoom', cat: 'compo', title: '🔦 Couverture zoom tête de flash', desc: 'Vérifie l’absence de vignettage au grand-angle',
-    fields: [
-      { id: 'f', label: 'Focale objectif (mm)', type: 'number', val: 24, min: 14, max: 200 },
-      { id: 'crop', label: 'Capteur', type: 'select', opts: [['1','Plein Format'],['1.6','APS-C Canon'],['1.5','APS-C Nikon/Sony']] },
-      { id: 'z', label: 'Position zoom flash (mm)', type: 'number', val: 24, min: 14, max: 200 }
-    ],
-    calc: v => {
-      const eqF = v.f * v.crop;
-      const ok = v.z <= eqF;
-      return {
-        mainLbl: ok ? '✅ Couverture lumineuse complète' : '⚠️ Risque de bords sombres',
-        mainVal: `Zoom ${v.z}mm vs ${Math.round(eqF)}mm`,
-        mainSub: ok ? 'Le faisceau couvre tout le cadre' : 'Rabattre le volet grand-angle diffuseur (14mm)',
-        s1Lbl: 'Focale équivalente', s1Val: `${Math.round(eqF)} mm`,
-        s2Lbl: 'Diffuseur grand-angle', s2Val: eqF < 24 ? 'Indispensable' : 'Optionnel'
-      };
-    }
-  },
-  {
-    id: 'kelvin', cat: 'compo', title: '🌡️ Température Kelvin & Gélatines', desc: 'Équilibrage lumière ambiante et flash (CTO / CTB)',
-    fields: [
-      { id: 'amb', label: 'Ambiance lumineuse', type: 'select', opts: [['2000','Bougie / Sodium (2000K)'],['2800','Ampoule tungstène chaude (2800K)',1],['4000','Néon / Bureau (4000K)'],['5500','Flash / Soleil midi (5500K)'],['7500','Ombre / Ciel couvert (7500K)']] }
-    ],
-    calc: v => {
-      let gel = 'Aucune gélatine nécessaire (neutre)';
-      if (v.amb <= 2500) gel = 'Gélatine Full CTO + 1/2 CTO sur le flash';
-      else if (v.amb <= 3200) gel = 'Gélatine Full CTO (orange) sur le flash';
-      else if (v.amb <= 4300) gel = 'Gélatine 1/2 CTO sur le flash';
-      else if (v.amb >= 7000) gel = 'Gélatine 1/4 CTB (bleue) sur le flash';
-      return {
-        mainLbl: 'Correction flash recommandée', mainVal: gel,
-        mainSub: `Régler la balance des blancs boîtier sur ${v.amb} K`,
-        s1Lbl: 'Flash nu natif', s1Val: '~5500 K',
-        s2Lbl: 'Objectif', s2Val: 'Éviter les dominantes mixtes'
-      };
-    }
-  },
-  {
-    id: 'drops', cat: 'compo', title: '💧 Gouttes d’eau (High Speed)', desc: 'Durée d’éclair t0.1 requise pour figer une collision',
-    fields: [
-      { id: 'pow', label: 'Puissance flash cobra', type: 'select', opts: [['1','1/1 (~1/1000 s)'],['0.25','1/4 (~1/3000 s)'],['0.0625','1/16 (~1/10000 s)',1],['0.0156','1/64 (~1/25000 s)'],['0.0078','1/128 (~1/35000 s)']] }
-    ],
-    calc: v => ({
-      mainLbl: v.pow <= 0.0625 ? '✅ Éclair assez bref pour figer' : '⚠️ Éclair trop long (flou de goutte)',
-      mainVal: v.pow <= 0.0156 ? '~1/25 000 s' : v.pow <= 0.0625 ? '~1/10 000 s' : '~1/2 000 s',
-      mainSub: 'En studio sombre, c’est la durée de l’éclair (pas l’obturateur) qui fige',
-      s1Lbl: 'Vitesse boîtier', s1Val: '1/160 s ou 1 s (Bulb)',
-      s2Lbl: 'Puissance idéale', s2Val: '1/16 à 1/128'
-    })
-  },
-  {
-    id: 'elec', cat: 'compo', title: '🔌 Charge électrique studio', desc: 'Vérifie la puissance cumulée sur une prise secteur',
-    fields: [
-      { id: 'ws', label: 'Puissance cumulée flashs (Ws/Joules)', type: 'number', val: 1200, min: 100, max: 10000 },
-      { id: 'mod', label: 'Lampes pilotes / LED continues (Watts)', type: 'number', val: 600, min: 0, max: 5000 }
-    ],
-    calc: v => {
-      const peakW = (v.ws * 1.2) + v.mod;
-      const amp = peakW / 230;
-      return {
-        mainLbl: 'Appel de courant maximal (recharge)', mainVal: `${amp.toFixed(1)} A (${Math.round(peakW)} W)`,
-        mainSub: amp < 10 ? '✅ Compatible prise murale standard 16A' : '⚠️ Répartir sur 2 disjoncteurs différents',
-        s1Lbl: 'Limite prise 16A', s1Val: '3680 Watts max',
-        s2Lbl: 'Sécurité', s2Val: 'Dérouler les enrouleurs'
-      };
-    }
-  },
-
-  // --- LABO, TIRAGE & UTILITAIRES ---
-  { id: 'torch', cat: 'labo', title: '🔦 Lampe torche sac photo (Blanc / Rouge)', desc: 'Éclairage écran plein format pour chercher ses objectifs de nuit', custom: 'torch' },
-  { id: 'notepad', cat: 'labo', title: '📝 Bloc-notes & Presets terrain', desc: 'Sauvegarde locale de tes réglages et notes de repérage', custom: 'notepad' },
-  {
-    id: 'print', cat: 'labo', title: '🖼️ Taille d’impression & DPI', desc: 'Résolution réelle et formats max galerie (300/150 DPI)',
-    fields: [
-      { id: 'w', label: 'Largeur fichier (px)', type: 'number', val: 6000, min: 200 },
-      { id: 'h', label: 'Hauteur fichier (px)', type: 'number', val: 4000, min: 200 },
-      { id: 'cm', label: 'Largeur tirage souhaitée (cm)', type: 'number', val: 60, min: 10 }
-    ],
-    calc: v => {
-      const dpi = Math.round(v.w / (v.cm / 2.54));
-      const r = v.h / v.w;
-      const w300 = Math.round((v.w / 300) * 2.54);
-      const w150 = Math.round((v.w / 150) * 2.54);
-      return {
-        mainLbl: 'Résolution du tirage', mainVal: `${dpi} DPI`,
-        mainSub: dpi >= 250 ? '✅ Qualité fine-art irréprochable' : dpi >= 150 ? '✅ Parfait pour exposition murale' : '⚠️ Réduire le format ou recul > 2 m',
-        s1Lbl: 'Max 300 DPI (Livre/Main)', s1Val: `${w300} × ${Math.round(w300 * r)} cm`,
-        s2Lbl: 'Max 150 DPI (Expo mur)', s2Val: `${w150} × ${Math.round(w150 * r)} cm`
-      };
-    }
-  },
-  {
-    id: 'printCost', cat: 'labo', title: '💶 Coût de revient tirage & expo', desc: 'Estime le prix papier, encre, passe-partout et cadre',
-    fields: [
-      { id: 'w', label: 'Largeur tirage (cm)', type: 'number', val: 40, min: 10, max: 150 },
-      { id: 'h', label: 'Hauteur tirage (cm)', type: 'number', val: 60, min: 10, max: 150 },
-      { id: 'support', label: 'Support d’impression', type: 'select', opts: [['0.015','Papier Fine-Art (club)'],['0.045','Labo pro + Dibond Alu',1],['0.065','Caisse américaine Galerie']] }
-    ],
-    calc: v => {
-      const area = v.w * v.h;
-      const printPrice = area * v.support;
-      const frame = (v.w + v.h) * 0.18;
-      return {
-        mainLbl: 'Coût de revient estimé', mainVal: `${(printPrice + frame).toFixed(2)} €`,
-        mainSub: `Tirage : ${printPrice.toFixed(2)} € + Encadrement : ${frame.toFixed(2)} €`,
-        s1Lbl: 'Prix vente conseillé (×2,5)', s1Val: `${Math.round((printPrice + frame) * 2.5)} €`,
-        s2Lbl: 'Surface', s2Val: `${(area / 10000).toFixed(2)} m²`
-      };
-    }
-  },
-  { id: 'icc', cat: 'labo', title: '🎨 Vérificateur Profil ICC & FPF', desc: 'Analyse locale JPG/PNG : sRGB, AdobeRGB, dimensions, poids', custom: 'icc' },
-  { id: 'histo', cat: 'labo', title: '📊 Analyste Histogramme RVB', desc: 'Détecte les pixels brûlés (255) ou bouchés (0) par canal', custom: 'histo' },
-  {
-    id: 'crop', cat: 'labo', title: '✂️ Recadrage & Mpx restants', desc: 'Calcule les mégapixels et le tirage possible après un crop',
-    fields: [
-      { id: 'mpx', label: 'Capteur d’origine (Mpx)', type: 'number', val: 24, min: 8, max: 150 },
-      { id: 'pct', label: 'Largeur conservée après recadrage (%)', type: 'number', val: 60, min: 15, max: 100 }
-    ],
-    calc: v => {
-      const remMpx = v.mpx * Math.pow(v.pct / 100, 2);
-      const pxW = Math.sqrt(remMpx * 1e6 * 1.5);
-      return {
-        mainLbl: 'Résolution restante après crop', mainVal: `${remMpx.toFixed(1)} Mpx`,
-        mainSub: `Dimensions : ~${Math.round(pxW)} × ${Math.round(pxW / 1.5)} px`,
-        s1Lbl: 'Tirage qualité 240 DPI', s1Val: `Jusqu’à ${Math.round((pxW / 240) * 2.54)} cm`,
-        s2Lbl: 'Projection FPF (1920px)', s2Val: pxW >= 1920 ? '✅ Largement suffisant' : '⚠️ Juste'
-      };
-    }
-  },
-  {
-    id: 'ratioConv', cat: 'labo', title: '📐 Convertisseur Ratios & Cadres', desc: 'Dimensions exactes pour passer de 3:2 vers 4:3, 16:9, 4:5',
-    fields: [
-      { id: 'cmW', label: 'Grand côté du tirage (cm)', type: 'number', val: 45, min: 10, max: 200 },
-      { id: 'rat', label: 'Ratio cible', type: 'select', opts: [['1.5','3:2 (Capteur standard)',1],['1.333','4:3 (Micro 4/3 / Expo)'],['1.25','4:5 (Instagram / 24×30)'],['1','1:1 (Carré)'],['1.777','16:9 (Écran TV / Cinéma)'],['2.35','2.35:1 (Panoramique)']] }
-    ],
-    calc: v => {
-      const cmH = v.cmW / v.rat;
-      return {
-        mainLbl: 'Dimensions exactes du tirage', mainVal: `${v.cmW} × ${cmH.toFixed(1)} cm`,
-        mainSub: `Prévoir +5 cm de marge de chaque côté pour la marie-louise`,
-        s1Lbl: 'Cadre conseillé', s1Val: `${v.cmW + 10} × ${Math.round(cmH + 10)} cm`,
-        s2Lbl: 'Recadrage depuis 3:2', s2Val: v.rat === 1.5 ? 'Aucun' : 'Recadrer avant labo'
-      };
-    }
-  },
-  {
-    id: 'pinhole', cat: 'labo', title: '🕳️ Exposition au Sténopé', desc: 'Ouverture équivalente et temps de pose selon diamètre du trou',
-    fields: [
-      { id: 'f', label: 'Tirage chambre (distance trou-capteur mm)', type: 'number', val: 50, min: 15, max: 300 },
-      { id: 'd', label: 'Diamètre du sténopé (mm)', type: 'number', val: 0.3, min: 0.1, max: 2, step: 0.05 },
-      { id: 't16', label: 'Temps mesuré à f/16 (s)', type: 'number', val: 0.016, min: 0.001, step: 0.01 }
-    ],
-    calc: v => {
-      const fNum = v.f / v.d;
-      const tPinhole = v.t16 * Math.pow(fNum / 16, 2);
-      return {
-        mainLbl: 'Ouverture équivalente sténopé', mainVal: `f/${Math.round(fNum)}`,
-        mainSub: `Temps de pose estimé : ${tPinhole.toFixed(1)} s`,
-        s1Lbl: 'Diamètre optimal', s1Val: `${(0.0368 * Math.sqrt(v.f)).toFixed(2)} mm`,
-        s2Lbl: 'Profondeur de champ', s2Val: 'Infinie (de 2 cm à ∞)'
-      };
-    }
-  },
-  { id: 'laboTimer', cat: 'labo', title: '🧪 Minuteur développement argentique', desc: 'Chronomètre multi-bains avec bip d’agitation toutes les 30 s', custom: 'labo' }
-];
-
-const FAV_KEY = 'image2000_68tools_favs';
-let favorites = JSON.parse(localStorage.getItem(FAV_KEY)) || ['camMeter', 'arSun', 'camLevel', 'compoGuides', 'sunMoon'];
-let currentCat = 'all';
-let activeTool = null;
-
-function saveFavs() { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); }
-function fmtM(m) {
-  if (!isFinite(m) || m <= 0) return '∞';
-  if (m < 1) return (m * 100).toFixed(1).replace('.', ',') + ' cm';
-  if (m < 10) return m.toFixed(2).replace('.', ',') + ' m';
-  return m.toFixed(1).replace('.', ',') + ' m';
+function saveFavs() {
+  localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
 }
 
-// --- GESTION CAMÉRA VIDÉO CONTINUE + CAPTEURS ---
-let camStream = null, camTimer = null, capturedPhotoImg = null;
-let deviceHeading = 180, devicePitch = 0, deviceRoll = 0;
-
-function stopAllSensorsAndCam() {
-  if (camStream) {
-    camStream.getTracks().forEach(t => t.stop());
-    camStream = null;
-  }
-  if (camTimer) {
-    clearInterval(camTimer);
-    camTimer = null;
-  }
-  capturedPhotoImg = null;
-  window.removeEventListener('deviceorientation', onDeviceOrientation);
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-function onDeviceOrientation(e) {
-  if (e.webkitCompassHeading !== undefined) {
-    deviceHeading = e.webkitCompassHeading;
-  } else if (e.alpha !== null) {
-    deviceHeading = (360 - e.alpha) % 360;
-  }
-  if (e.beta !== null) devicePitch = Math.round((e.beta - 90) * 10) / 10;
-  if (e.gamma !== null) deviceRoll = Math.round(e.gamma * 10) / 10;
+// =========================================================================
+// MOTEUR DE GRILLES & CONSTRUCTION DE L'INDEX UNIFIÉ
+// =========================================================================
+const GRID_MARGINS = {
+  margeGauche: 1.5,
+  margeDroite: 1.5,
+  margeHaut: 16.0,
+  margeBas: 92.2,
+  ecartHorizontal: 0.6,
+  ecartVertical: 0.6
+};
+
+function getAutoCodesForTheme(sheetData, themeIndex) {
+  const list = [];
+  Object.keys(sheetData).forEach(rawKey => {
+    const parts = rawKey.trim().split('-');
+    if (parts.length !== 2) return;
+    const left = parseInt(parts[0], 10);
+    const right = parseInt(parts[1], 10);
+    if (isNaN(left) || isNaN(right)) return;
+
+    if (themeIndex === 0) {
+      if (left > 0 && right === 0) list.push({ order: left, code: rawKey });
+    } else {
+      if (left === themeIndex && right > 0) list.push({ order: right, code: rawKey });
+    }
+  });
+  list.sort((a, b) => a.order - b.order);
+  return list.map(i => i.code);
 }
 
-async function initOrientationSensors(videoId, btnId, loopFn) {
-  const btn = document.getElementById(btnId);
-  if (camTimer) {
-    stopAllSensorsAndCam();
-    if (btn) btn.textContent = btn.dataset.startLabel || '🧭 Activer en direct';
-    return;
-  }
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    try { await DeviceOrientationEvent.requestPermission(); } catch(e) {}
-  }
-  window.addEventListener('deviceorientation', onDeviceOrientation);
+function getAutoLayout(count) {
+  if (count <= 3)  return { cols: count, rows: 1 };
+  if (count === 4) return { cols: 2, rows: 2 };
+  if (count <= 6)  return { cols: 3, rows: 2 };
+  if (count <= 8)  return { cols: 4, rows: 2 };
+  if (count <= 10) return { cols: 5, rows: 2 };
+  if (count <= 12) return { cols: 4, rows: 3 };
+  if (count <= 15) return { cols: 5, rows: 3 };
+  return { cols: 6, rows: Math.ceil(count / 6) };
+}
 
-  if (videoId) {
-    try {
-      const video = document.getElementById(videoId);
-      camStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } },
-        audio: false
+function makeAutoGrid(sheetData, catKey, codes) {
+  const count = codes.length;
+  if (count === 0) return [];
+  const layout = getAutoLayout(count);
+  const cols = layout.cols, rows = layout.rows;
+  const usableW = 100 - GRID_MARGINS.margeGauche - GRID_MARGINS.margeDroite - ((cols - 1) * GRID_MARGINS.ecartHorizontal);
+  const usableH = (GRID_MARGINS.margeBas - GRID_MARGINS.margeHaut) - ((rows - 1) * GRID_MARGINS.ecartVertical);
+  const cardW = usableW / cols, cardH = usableH / rows;
+
+  return codes.map((code, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    const entry = sheetData[code] || { title: code };
+    return {
+      targetItemId: `${catKey}:${code}`,
+      code,
+      label: entry.title,
+      x: GRID_MARGINS.margeGauche + col * (cardW + GRID_MARGINS.ecartHorizontal),
+      y: GRID_MARGINS.margeHaut + row * (cardH + GRID_MARGINS.ecartVertical),
+      w: cardW,
+      h: cardH
+    };
+  });
+}
+
+function buildAllItems() {
+  ALL_ITEMS = [];
+  if (!CATALOGS) return;
+
+  ['meteo', 'mementos'].forEach(catKey => {
+    const cat = CATALOGS[catKey];
+    if (!cat || !cat.data) return;
+    const sheet = cat.data;
+    const catIcon = catKey === 'meteo' ? '⛅' : '📷';
+    const themeCodes = getAutoCodesForTheme(sheet, 0);
+
+    // 1. Sommaire visuel de la catégorie (0-0)
+    if (sheet['0-0']) {
+      ALL_ITEMS.push({
+        id: `${catKey}:0-0`,
+        cat: catKey,
+        level: 'root',
+        code: '0-0',
+        title: `${catIcon} Sommaire visuel — ${cat.title}`,
+        desc: `Grille interactive des ${themeCodes.length} thèmes (${cat.badge || cat.title})`,
+        imageId: sheet['0-0'].id,
+        parentId: null,
+        siblings: [],
+        zones: makeAutoGrid(sheet, catKey, themeCodes)
       });
-      video.srcObject = camStream;
-      await video.play();
-    } catch (e) {}
-  }
+    }
 
-  if (btn) btn.textContent = '⏹ Arrêter le mode direct';
-  camTimer = setInterval(loopFn, 100);
-}
+    // 2. Thèmes (X-0) et Fiches détaillées (X-Y)
+    themeCodes.forEach(themeCode => {
+      const themeIndex = parseInt(themeCode.split('-')[0], 10);
+      const themeEntry = sheet[themeCode];
+      const ficheCodes = getAutoCodesForTheme(sheet, themeIndex);
+      const themeItemId = `${catKey}:${themeCode}`;
+      const siblingIds = ficheCodes.map(fc => `${catKey}:${fc}`);
 
-async function startHybridCamera(videoId, fileInputId, btnId, loopFn) {
-  const video = document.getElementById(videoId);
-  const btn = document.getElementById(btnId);
-  if (camStream) {
-    stopAllSensorsAndCam();
-    if (btn) btn.textContent = '📷 Démarrer la caméra en direct';
-    return;
-  }
-  try {
-    camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
-      audio: false
+      ALL_ITEMS.push({
+        id: themeItemId,
+        cat: catKey,
+        level: 'theme',
+        code: themeCode,
+        title: `${catIcon} ${themeEntry.title}`,
+        desc: `Thème • ${ficheCodes.length} fiche(s) interactive(s) dans ${cat.title}`,
+        imageId: themeEntry.id,
+        parentId: sheet['0-0'] ? `${catKey}:0-0` : null,
+        siblings: [],
+        zones: makeAutoGrid(sheet, catKey, ficheCodes)
+      });
+
+      ficheCodes.forEach(ficheCode => {
+        const ficheEntry = sheet[ficheCode];
+        ALL_ITEMS.push({
+          id: `${catKey}:${ficheCode}`,
+          cat: catKey,
+          level: 'fiche',
+          code: ficheCode,
+          title: `📄 ${ficheEntry.title}`,
+          desc: `${cat.title} › ${themeEntry.title}`,
+          imageId: ficheEntry.id,
+          parentId: themeItemId,
+          siblings: siblingIds,
+          zones: []
+        });
+      });
     });
-    video.srcObject = camStream;
-    await video.play();
-    if (btn) btn.textContent = '⏹ Arrêter la caméra';
-    camTimer = setInterval(loopFn, 120);
-  } catch (err) {
-    const fin = document.getElementById(fileInputId);
-    if (fin) fin.click();
-  }
+  });
 }
 
-function handleNativePhotoCapture(file, callback) {
-  if (!file) return;
-  const img = new Image();
-  img.onload = () => {
-    capturedPhotoImg = img;
-    if (callback) callback();
-  };
-  img.src = URL.createObjectURL(file);
-}
-
-function drawCoverImage(ctx, img, w, h) {
-  const scale = Math.max(w / img.width, h / img.height);
-  const nw = img.width * scale, nh = img.height * scale;
-  ctx.drawImage(img, (w - nw) / 2, (h - nh) / 2, nw, nh);
-}
-
+// =========================================================================
+// RENDU ÉCRAN 1 (CATÉGORIES + LISTE DES FICHES + FAVORIS)
+// =========================================================================
 function renderHome() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   const catGrid = document.getElementById('catGrid');
   catGrid.innerHTML = '';
 
-  CATEGORIES.forEach(c => {
-    const count = c.id === 'all' ? TOOLS.length :
-                  c.id === 'cam' ? TOOLS.filter(t => t.isCam).length :
+  const categories = [
+    { id: 'all', label: '🧭 Toutes les fiches' },
+    { id: 'fav', label: '⭐ Mes favoris' },
+    { id: 'meteo', label: '⛅ Phénomènes Météo' },
+    { id: 'mementos', label: '📷 Mémentos Photo' }
+  ];
+
+  categories.forEach(c => {
+    const count = c.id === 'all' ? ALL_ITEMS.length :
                   c.id === 'fav' ? favorites.length :
-                  TOOLS.filter(t => t.cat === c.id).length;
+                  ALL_ITEMS.filter(t => t.cat === c.id).length;
     const div = document.createElement('div');
     div.className = 'cat-card' + (currentCat === c.id && !q ? ' active' : '');
     div.innerHTML = `<span class="c-name">${c.label}</span><span class="c-count">${count}</span>`;
@@ -1741,22 +971,21 @@ function renderHome() {
     catGrid.appendChild(div);
   });
 
-  let filtered = TOOLS.filter(t => {
-    if (q) return (t.title + ' ' + t.desc).toLowerCase().includes(q);
-    if (currentCat === 'cam') return t.isCam;
+  const filtered = ALL_ITEMS.filter(t => {
+    if (q) return (t.title + ' ' + t.desc + ' ' + t.code).toLowerCase().includes(q);
     if (currentCat === 'fav') return favorites.includes(t.id);
     if (currentCat !== 'all') return t.cat === currentCat;
     return true;
   });
 
-  const catObj = CATEGORIES.find(c => c.id === currentCat);
+  const catObj = categories.find(c => c.id === currentCat);
   document.getElementById('listTitle').textContent = q ? `Résultats pour "${q}"` : catObj.label;
-  document.getElementById('listCount').textContent = `${filtered.length} outil(s)`;
+  document.getElementById('listCount').textContent = `${filtered.length} fiche(s)`;
 
   const grid = document.getElementById('toolGrid');
   grid.innerHTML = '';
   if (filtered.length === 0) {
-    grid.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.85rem">Aucun outil trouvé. Cliquez sur ☆ pour ajouter des favoris.</div>';
+    grid.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.85rem">Aucune fiche trouvée. Cliquez sur ☆ pour ajouter des favoris.</div>';
     return;
   }
 
@@ -1764,11 +993,11 @@ function renderHome() {
     const isFav = favorites.includes(t.id);
     const item = document.createElement('div');
     item.className = 'tool-item';
-    item.onclick = () => openTool(t.id);
+    item.onclick = () => openItemById(t.id);
     item.innerHTML = `
       <div class="tool-info">
-        <div class="tool-title">${t.title}</div>
-        <div class="tool-desc">${t.desc}</div>
+        <div class="tool-title">${escapeHtml(t.title)}</div>
+        <div class="tool-desc">${escapeHtml(t.desc)}</div>
       </div>
       <div class="tool-actions">
         <button class="star-btn ${isFav ? 'fav' : ''}" onclick="toggleFav('${t.id}', event)">${isFav ? '⭐' : '☆'}</button>
@@ -1784,789 +1013,326 @@ function toggleFav(id, e) {
   if (i >= 0) favorites.splice(i, 1); else favorites.push(id);
   saveFavs();
   renderHome();
-  if (activeTool && activeTool.id === id) updateActiveFavBtn();
+  if (activeItem && activeItem.id === id) updateActiveFavBtn();
 }
 
-function toggleActiveFav() { if (activeTool) toggleFav(activeTool.id); }
+function toggleActiveFav() {
+  if (activeItem) toggleFav(activeItem.id);
+}
 
 function updateActiveFavBtn() {
   const btn = document.getElementById('activeFavBtn');
-  const isFav = favorites.includes(activeTool.id);
+  if (!activeItem) return;
+  const isFav = favorites.includes(activeItem.id);
   btn.textContent = isFav ? '⭐' : '☆';
   btn.classList.toggle('fav', isFav);
 }
 
+// =========================================================================
+// ÉCRAN 2 : OUVERTURE & NAVIGATION DANS UNE FICHE
+// =========================================================================
 function goHome() {
-  stopAllSensorsAndCam();
-  document.getElementById('toolView').style.display = 'none';
+  document.getElementById('viewerView').style.display = 'none';
   document.getElementById('homeView').style.display = 'block';
-  activeTool = null;
+  activeItem = null;
+  if (window.location.search) {
+    window.history.replaceState({}, '', window.location.pathname);
+  }
   renderHome();
 }
 
-function openTool(id) {
-  stopAllSensorsAndCam();
-  activeTool = TOOLS.find(t => t.id === id);
-  if (!activeTool) return;
+function goBackLevel() {
+  if (activeItem && activeItem.parentId) {
+    openItemById(activeItem.parentId);
+  } else {
+    goHome();
+  }
+}
 
+function driveImg(id) {
+  return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w2000';
+}
+
+function openItemById(id) {
+  const item = ALL_ITEMS.find(x => x.id === id);
+  if (!item || !item.imageId) return;
+
+  activeItem = item;
   document.getElementById('homeView').style.display = 'none';
-  document.getElementById('toolView').style.display = 'block';
+  document.getElementById('viewerView').style.display = 'block';
   window.scrollTo(0, 0);
 
+  // Sélecteur rapide
   const jump = document.getElementById('quickJump');
-  jump.innerHTML = TOOLS.map(t => `<option value="${t.id}" ${t.id === id ? 'selected' : ''}>${t.title}</option>`).join('');
+  jump.innerHTML = ALL_ITEMS.map(t =>
+    `<option value="${t.id}" ${t.id === id ? 'selected' : ''}>${escapeHtml(t.title)}</option>`
+  ).join('');
   updateActiveFavBtn();
 
-  const body = document.getElementById('toolBody');
-  let html = `<div class="panel-title">${activeTool.title}</div><div class="panel-sub">${activeTool.desc}</div>`;
-
-  if (activeTool.custom) {
-    body.innerHTML = html + getCustomHtml(activeTool.custom);
-    initCustom(activeTool.custom);
-    return;
-  }
-
-  activeTool.fields.forEach(f => {
-    if (f.type === 'select') {
-      const opts = f.opts.map(o => `<option value="${o[0]}" ${o[2] ? 'selected' : ''}>${o[1]}</option>`).join('');
-      html += `<div class="field"><label>${f.label}</label><select id="fld_${f.id}" onchange="runParamCalc()">${opts}</select></div>`;
-    } else {
-      html += `<div class="field"><label>${f.label}</label><input type="number" id="fld_${f.id}" value="${f.val}" min="${f.min || 0}" max="${f.max || 99999}" step="${f.step || 1}" oninput="runParamCalc()"></div>`;
-    }
-  });
-
-  html += `
-    <div class="stat-box primary">
-      <div class="stat-lbl" id="resMainLbl">--</div>
-      <div class="stat-val" id="resMainVal">--</div>
-      <div class="stat-sub" id="resMainSub">--</div>
-    </div>
-    <div class="row-2">
-      <div class="stat-box"><div class="stat-lbl" id="resS1Lbl">--</div><div class="stat-val" id="resS1Val" style="font-size:1.1rem">--</div></div>
-      <div class="stat-box"><div class="stat-lbl" id="resS2Lbl">--</div><div class="stat-val" id="resS2Val" style="font-size:1.1rem">--</div></div>
-    </div>`;
-  body.innerHTML = html;
-  runParamCalc();
-}
-
-function runParamCalc() {
-  if (!activeTool || activeTool.custom) return;
-  const vals = {};
-  activeTool.fields.forEach(f => {
-    const el = document.getElementById('fld_' + f.id);
-    vals[f.id] = parseFloat(el.value) !== undefined && !isNaN(parseFloat(el.value)) ? parseFloat(el.value) : (el.value || f.val);
-  });
-  const r = activeTool.calc(vals);
-  document.getElementById('resMainLbl').textContent = r.mainLbl;
-  document.getElementById('resMainVal').textContent = r.mainVal;
-  document.getElementById('resMainSub').textContent = r.mainSub;
-  document.getElementById('resS1Lbl').textContent = r.s1Lbl;
-  document.getElementById('resS1Val').textContent = r.s1Val;
-  document.getElementById('resS2Lbl').textContent = r.s2Lbl;
-  document.getElementById('resS2Val').textContent = r.s2Val;
-}
-
-// --- GRILLES DE COMPOSITION PARTAGÉES ---
-function drawCompositionGrid(ctx, w, h, mode, spiralCorner) {
-  ctx.save();
-  ctx.strokeStyle = currentTheme === 'night' ? 'rgba(239, 68, 68, 0.95)' : 'rgba(245, 158, 11, 0.95)';
-  ctx.lineWidth = 2;
-
-  if (mode === 'spot') {
-    ctx.beginPath(); ctx.arc(w / 2, h / 2, 28, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(w/2 - 9, h/2); ctx.lineTo(w/2 + 9, h/2); ctx.moveTo(w/2, h/2 - 9); ctx.lineTo(w/2, h/2 + 9); ctx.stroke();
-  } else if (mode === 'thirds') {
-    [w / 3, (2 * w) / 3].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); });
-    [h / 3, (2 * h) / 3].forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); });
-  } else if (mode === 'golden') {
-    const x1 = w * 0.382, x2 = w * 0.618, y1 = h * 0.382, y2 = h * 0.618;
-    [x1, x2].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); });
-    [y1, y2].forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); });
-  } else if (mode === 'triangles') {
-    ctx.beginPath();
-    ctx.moveTo(0, h); ctx.lineTo(w, 0);
-    const den = w * w + h * h;
-    const p1x = (w * h * h) / den, p1y = (w * w * h) / den;
-    const p2x = w - p1x, p2y = h - p1y;
-    ctx.moveTo(0, 0); ctx.lineTo(p1x, p1y);
-    ctx.moveTo(w, h); ctx.lineTo(p2x, p2y);
-    ctx.stroke();
-  } else if (mode === 'diag') {
-    ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(w, h);
-    ctx.moveTo(w, 0); ctx.lineTo(0, h);
-    ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
-    ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
-    ctx.stroke();
-  } else if (mode === 'spiral') {
-    ctx.save();
-    if (spiralCorner === 'tr' || spiralCorner === 'br') { ctx.translate(w, 0); ctx.scale(-1, 1); }
-    if (spiralCorner === 'bl' || spiralCorner === 'br') { ctx.translate(0, h); ctx.scale(1, -1); }
-    const phi = 1.61803398875;
-    let rx = 0, ry = 0, rw = w, rh = h;
-    for (let i = 0; i < 8; i++) {
-      const dir = i % 4;
-      ctx.beginPath();
-      if (dir === 0) { const sq = rw / phi; ctx.arc(rx + sq, ry + rh, sq, Math.PI, 1.5 * Math.PI); rx += sq; rw -= sq; }
-      else if (dir === 1) { const sq = rh / phi; ctx.arc(rx, ry + sq, sq, 1.5 * Math.PI, 0); ry += sq; rh -= sq; }
-      else if (dir === 2) { const sq = rw / phi; ctx.arc(rx + rw - sq, ry, sq, 0, 0.5 * Math.PI); rw -= sq; }
-      else { const sq = rh / phi; ctx.arc(rx + rw, ry + rh - sq, sq, 0.5 * Math.PI, Math.PI); rh -= sq; }
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-// --- HTML DES OUTILS CUSTOM & CAMÉRA ---
-function getCustomHtml(type) {
-  if (type === 'camMeter') return `
-    <div class="field">
-      <div class="row-2" style="margin-bottom:8px">
-        <div><label>Ouverture cible</label>
-          <select id="camN" onchange="updateCamMeter()">
-            <option value="1.8">f/1.8</option><option value="2.8" selected>f/2.8</option>
-            <option value="4">f/4</option><option value="5.6">f/5.6</option>
-            <option value="7.1">f/7.1</option><option value="8">f/8</option><option value="11">f/11</option>
-          </select>
-        </div>
-        <div><label>ISO cible</label>
-          <select id="camIso" onchange="updateCamMeter()">
-            <option value="100" selected>ISO 100</option><option value="200">ISO 200</option>
-            <option value="400">ISO 400</option><option value="800">ISO 800</option><option value="1600">ISO 1600</option>
-          </select>
-        </div>
-      </div>
-      <div class="row-2" style="margin-bottom:8px">
-        <div><label>Grille viseur</label>
-          <select id="camGridSel" onchange="camOverlayMode=this.value;loopCamMeter()">
-            <option value="spot" selected>🎯 Mesure Spot</option>
-            <option value="thirds"># Règle des Tiers</option>
-            <option value="spiral">🌀 Spirale d'Or</option>
-            <option value="golden">Φ Nombre d'Or</option>
-            <option value="triangles">📐 Triangles d'Or</option>
-          </select>
-        </div>
-        <div><label>Cadre focale (24×36)</label>
-          <select id="camFocSel" onchange="camFocFrame=parseInt(this.value);loopCamMeter()">
-            <option value="24" selected>24 mm (Plein cadre)</option><option value="35">35 mm</option>
-            <option value="50">50 mm</option><option value="85">85 mm</option>
-            <option value="135">135 mm</option><option value="200">200 mm</option>
-          </select>
-        </div>
-      </div>
-      <div class="cam-stage"><video id="camVideo" autoplay playsinline muted></video><canvas id="camOverlay" width="420" height="260"></canvas></div>
-      <input type="file" id="camNativeIn" accept="image/*" capture="environment" style="display:none" onchange="handleNativePhotoCapture(this.files[0],loopCamMeter)">
-      <button class="btn-action" id="btnCamToggle" onclick="startHybridCamera('camVideo','camNativeIn','btnCamToggle',loopCamMeter)">📷 Démarrer la caméra en direct</button>
-      <div class="cam-note">Visez la scène : l'EV, la vitesse et le cadre de focale se mettent à jour en temps réel.</div>
-    </div>
-    <div class="stat-box primary">
-      <div class="stat-lbl">Exposition mesurée (<span id="camEvTxt">EV --</span>)</div>
-      <div class="stat-val" id="camExposureVal">--</div>
-      <div class="stat-sub">Posemètre spot + viseur focale temps réel</div>
-    </div>`;
-
-  if (type === 'arSun') return `
-    <div class="field">
-      <div class="row-2" style="margin-bottom:8px">
-        <div><label>Cible céleste</label>
-          <select id="arHour" onchange="loopArSun()">
-            <option value="now" selected>☀️ Position Soleil actuelle</option>
-            <option value="sunrise">🌅 Lever du Soleil (~Est-Sud-Est)</option>
-            <option value="sunset">🌇 Coucher du Soleil (~Ouest-Sud-Ouest)</option>
-            <option value="milky">🌌 Centre Voie Lactée (~Plein Sud)</option>
-          </select>
-        </div>
-        <div><label>Cap manuel (°)</label>
-          <input type="number" id="arManualAz" value="180" min="0" max="360" oninput="deviceHeading=parseFloat(this.value)||0;loopArSun()">
-        </div>
-      </div>
-      <div class="cam-stage"><video id="arVideo" autoplay playsinline muted></video><canvas id="arCanvas" width="420" height="260"></canvas></div>
-      <button class="btn-action" id="btnArCam" data-start-label="🧭 Activer Caméra + Boussole AR" onclick="initOrientationSensors('arVideo','btnArCam',loopArSun)">🧭 Activer Caméra + Boussole AR</button>
-      <div class="cam-note">Tournez le téléphone pour aligner le viseur sur le repère solaire ou la Voie lactée.</div>
-    </div>
-    <div class="stat-box primary">
-      <div class="stat-lbl">Orientation actuelle & Cible</div>
-      <div class="stat-val" id="arReadout">Cap 180° (Sud)</div>
-      <div class="stat-sub" id="arSub">Alignez le réticule central sur le repère céleste</div>
-    </div>`;
-
-  if (type === 'camLevel') return `
-    <div class="field">
-      <div class="cam-stage"><video id="lvlVideo" autoplay playsinline muted></video><canvas id="lvlCanvas" width="420" height="260"></canvas></div>
-      <button class="btn-action" id="btnLvlCam" data-start-label="📐 Activer Caméra + Niveau Live" onclick="initOrientationSensors('lvlVideo','btnLvlCam',loopCamLevel)">📐 Activer Caméra + Niveau Live</button>
-      <div class="cam-note">Visez l'horizon : la barre passe au vert dès que votre cadrage est parfaitement horizontal (0,0°).</div>
-    </div>
-    <div class="row-2">
-      <div class="stat-box primary"><div class="stat-lbl">Inclinaison Horizon (Roll)</div><div class="stat-val" id="lvlRollVal">0.0°</div></div>
-      <div class="stat-box"><div class="stat-lbl">Plongée / Contre-plongée</div><div class="stat-val" id="lvlPitchVal">0.0°</div></div>
-    </div>`;
-
-  if (type === 'camColor') return `
-    <div class="field">
-      <div class="cam-stage"><video id="colVideo" autoplay playsinline muted></video><canvas id="colCanvas" width="420" height="260"></canvas></div>
-      <input type="file" id="colNativeIn" accept="image/*" capture="environment" style="display:none" onchange="handleNativePhotoCapture(this.files[0],loopCamColor)">
-      <button class="btn-action" id="btnColCam" onclick="startHybridCamera('colVideo','colNativeIn','btnColCam',loopCamColor)">🎨 Démarrer la caméra en direct</button>
-      <div class="cam-note">Pointez le cercle central vers une couleur pour afficher son code HEX et sa complémentaire.</div>
-    </div>
-    <div class="row-2">
-      <div class="stat-box"><div class="stat-lbl">Couleur captée</div><div class="stat-val" id="colPickedVal" style="font-size:1.05rem">--</div><div id="colSwatch1" style="height:24px;border-radius:6px;margin-top:5px;background:#333"></div></div>
-      <div class="stat-box primary"><div class="stat-lbl">Complémentaire idéale</div><div class="stat-val" id="colCompVal" style="font-size:1.05rem">--</div><div id="colSwatch2" style="height:24px;border-radius:6px;margin-top:5px;background:#333"></div></div>
-    </div>`;
-
-  if (type === 'compo') return `
-    <div class="chip-group" style="margin-bottom:8px">
-      <button class="chip selected" onclick="setCompoMode('thirds',this)"># Tiers</button>
-      <button class="chip" onclick="setCompoMode('spiral',this)">🌀 Spirale d'Or</button>
-      <button class="chip" onclick="setCompoMode('golden',this)">Φ Nombre d'Or</button>
-      <button class="chip" onclick="setCompoMode('triangles',this)">📐 Triangles d'Or</button>
-      <button class="chip" onclick="setCompoMode('diag',this)">╳ Diagonales</button>
-    </div>
-    <div id="spiralOpt" style="display:none; margin-bottom:8px">
-      <div class="chip-group">
-        <button class="chip selected" onclick="setSpiralCorner('tl',this)">↖ Haut-Gauche</button>
-        <button class="chip" onclick="setSpiralCorner('tr',this)">↗ Haut-Droite</button>
-        <button class="chip" onclick="setSpiralCorner('bl',this)">↙ Bas-Gauche</button>
-        <button class="chip" onclick="setSpiralCorner('br',this)">↘ Bas-Droite</button>
-      </div>
-    </div>
-    <div class="cam-stage" style="height:260px">
-      <video id="cpVideo" autoplay playsinline muted></video>
-      <canvas id="cpCan" width="420" height="260"></canvas>
-    </div>
-    <input type="file" id="cpNativeIn" accept="image/*" capture="environment" style="display:none" onchange="handleNativePhotoCapture(this.files[0],drawCompo)">
-    <button class="btn-action" id="btnCpCam" style="margin-bottom:8px" onclick="startHybridCamera('cpVideo','cpNativeIn','btnCpCam',drawCompo)">📷 Démarrer la caméra en direct</button>
-    <div class="stat-box"><div class="stat-sub" id="compoTip" style="color:var(--text-main)">Placez l’horizon sur une ligne horizontale et le sujet principal sur l’un des 4 points forts.</div></div>`;
-
-  if (type === 'ephem') return `
-    <div class="row-2">
-      <div class="field"><label>Date de sortie</label><input type="date" id="epDate" onchange="calcEphem()"></div>
-      <div class="field"><label>Secteur</label>
-        <select id="epLoc" onchange="calcEphem()">
-          <option value="43.45,5.25" selected>Vitrolles / Camargue (43.5°N)</option>
-          <option value="48.85,2.35">Paris / Nord (48.8°N)</option>
-          <option value="45.76,4.83">Lyon / Alpes (45.8°N)</option>
-        </select>
-      </div>
-    </div>
-    <div class="row-2">
-      <div class="stat-box"><div class="stat-lbl">🌅 Lever Soleil</div><div class="stat-val" id="epRise">--:--</div><div class="stat-sub" id="epGoldM">Dorée : --</div></div>
-      <div class="stat-box"><div class="stat-lbl">🌇 Coucher Soleil</div><div class="stat-val" id="epSet">--:--</div><div class="stat-sub" id="epGoldE">Dorée : --</div></div>
-    </div>
-    <div class="stat-box primary"><div class="stat-lbl">🌌 Heure Bleue & Crépuscule Astro</div><div class="stat-val" id="epBlue">--:--</div><div class="stat-sub" id="epAstro">Nuit astronomique : --</div></div>`;
-
-  if (type === 'dofTable') return `
-    <div class="row-2">
-      <div class="field"><label>Capteur</label>
-        <select id="dtCoc" onchange="renderDofTable()">
-          <option value="0.030">Plein Format</option><option value="0.018">APS-C Canon</option><option value="0.020">APS-C Nikon/Sony</option>
-        </select>
-      </div>
-      <div class="field"><label>Distance sujet (m)</label><input type="number" id="dtDist" value="3" min="0.5" step="0.5" oninput="renderDofTable()"></div>
-    </div>
-    <div class="field"><div class="stat-lbl">Table Hyperfocale (H) & PdC à la distance choisie</div><div class="table-wrap" id="dtGrid"></div></div>`;
-
-  if (type === 'torch') return `
-    <div class="stat-box"><div class="stat-sub" style="color:var(--text-main)">Passe l’écran de votre téléphone en plein écran lumineux pour éclairer votre sac photo.</div></div>
-    <button class="btn-action" style="background:#ef4444;color:#fff;margin-bottom:8px" onclick="openTorch('#dc2626')">🔴 Torche Rouge Astro (Vision nocturne)</button>
-    <button class="btn-action" style="background:#f59e0b;color:#000;margin-bottom:8px" onclick="openTorch('#f59e0b')">🟠 Torche Ambre Douce</button>
-    <button class="btn-action" style="background:#ffffff;color:#000" onclick="openTorch('#ffffff')">⚪ Torche Blanche Pleine Puissance</button>`;
-
-  if (type === 'notepad') return `
-    <div class="field"><label>Mémo terrain & Préréglages enregistrés sur ce téléphone</label>
-      <textarea id="npTxt" rows="7" placeholder="Ex: Sortie Camargue Pont de Gau - RF 100-500mm, 1/2000s, f/7.1, Auto ISO max 3200..."></textarea>
-    </div>
-    <button class="btn-action" onclick="saveNote()">💾 Sauvegarder la note</button>
-    <div id="npMsg" style="text-align:center;font-size:0.8rem;color:var(--sharp);margin-top:8px"></div>`;
-
-  if (type === 'nd') return `
-    <div class="field"><label>Vitesse sans filtre</label>
-      <select id="ndBase" onchange="calcNdCustom()">
-        <option value="0.001">1/1000 s</option><option value="0.004">1/250 s</option>
-        <option value="0.008" selected>1/125 s</option><option value="0.0333">1/30 s</option>
-        <option value="0.125">1/8 s</option><option value="0.5">1/2 s</option><option value="1">1 s</option>
-      </select>
-    </div>
-    <div class="field"><label>Filtres ND (cliquer pour empiler jusqu'à 30 stops)</label>
-      <div class="chip-group" id="ndChips">
-        <span class="chip" data-s="1" onclick="this.classList.toggle('selected');calcNdCustom()">ND2 (1 IL)</span>
-        <span class="chip" data-s="3" onclick="this.classList.toggle('selected');calcNdCustom()">ND8 (3 IL)</span>
-        <span class="chip" data-s="6" onclick="this.classList.toggle('selected');calcNdCustom()">ND64 (6 IL)</span>
-        <span class="chip selected" data-s="10" onclick="this.classList.toggle('selected');calcNdCustom()">ND1000 (10 IL)</span>
-        <span class="chip" data-s="15" onclick="this.classList.toggle('selected');calcNdCustom()">ND32000 (15 IL)</span>
-      </div>
-    </div>
-    <div class="stat-box primary"><div class="stat-lbl">Temps de pose calculé</div><div class="stat-val" id="ndVal">8,0 s</div></div>
-    <div class="stat-box"><div class="stat-lbl">Minuteur Bulb</div><div class="stat-val" id="ndClk">00:08</div>
-      <button class="btn-action" id="ndBtn" onclick="startNdClk()">▶ Démarrer le minuteur</button>
-    </div>`;
-
-  if (type === 'moon') return `
-    <div class="row-2">
-      <div class="field"><label>Capteur</label>
-        <select id="mnSen" onchange="calcMoonCustom()">
-          <option value="36">Plein Format (36×24)</option><option value="22.3">APS-C Canon (22,3)</option>
-          <option value="23.5">APS-C Nikon/Sony</option><option value="17.3">Micro 4/3</option>
-        </select>
-      </div>
-      <div class="field"><label>Focale (mm)</label><input type="number" id="mnFoc" value="500" min="14" max="1200" oninput="calcMoonCustom()"></div>
-    </div>
-    <div class="stat-box primary"><div class="stat-lbl">Diamètre sur capteur</div><div class="stat-val" id="mnMm">--</div><div class="stat-sub" id="mnPct">--</div></div>
-    <canvas id="mnCan" class="tool-canvas" width="420" height="150"></canvas>`;
-
-  if (type === 'studio') return `
-    <div class="chip-group" style="margin-bottom:8px">
-      <button class="chip" onclick="addSt('Softbox')">+ Softbox</button>
-      <button class="chip" onclick="addSt('Parapluie')">+ Parapluie</button>
-      <button class="chip" onclick="addSt('Flash')">+ Flash</button>
-      <button class="chip" onclick="addSt('Réflecteur')">+ Réflecteur</button>
-      <button class="chip" onclick="resetSt()">Reset</button>
-    </div>
-    <canvas id="stCan" class="tool-canvas" width="420" height="250"></canvas>
-    <button class="btn-action" onclick="dlSt()">💾 Télécharger le schéma PNG</button>`;
-
-  if (type === 'focusChart') return `
-    <canvas id="fcCan" class="tool-canvas" width="420" height="220"></canvas>
-    <div class="stat-box"><div class="stat-sub" style="color:var(--text-main)">Placez l’appareil sur trépied à 45° face à l’écran, ouverture maximale (f/1.4 – f/2.8), et faites la mise au point sur le trait central <strong>0 (FOCUS)</strong>.</div></div>`;
-
-  if (type === 'icc' || type === 'histo') return `
-    <div class="field" style="text-align:center;cursor:pointer;min-height:60px" onclick="document.getElementById('fIn').click()">
-      <div style="font-size:1.5rem">📂</div><div style="font-weight:600">Sélectionner une photo JPG / PNG</div>
-      <input type="file" id="fIn" accept="image/jpeg,image/png" style="display:none" onchange="runImgInspect(this.files[0])">
-    </div>
-    <canvas id="histCan" class="tool-canvas" width="420" height="130" style="display:none"></canvas>
-    <div id="imgInfo" style="display:none">
-      <div class="stat-box primary"><div class="stat-lbl">Profil ICC / Exposition</div><div class="stat-val" id="iProf">--</div><div class="stat-sub" id="iAdv">--</div></div>
-      <div class="stat-box"><div class="stat-lbl">Dimensions & Poids</div><div class="stat-val" id="iDim" style="font-size:1.1rem">--</div></div>
-    </div>`;
-
-  if (type === 'labo') return `
-    <div class="row-2">
-      <div class="field"><label>Durée bain (minutes)</label><input type="number" id="lbMin" value="8" min="1" max="60"></div>
-      <div class="field"><label>Agitation toutes les (s)</label><input type="number" id="lbAg" value="30" min="10" max="120"></div>
-    </div>
-    <div class="stat-box primary"><div class="stat-lbl">Chronomètre labo</div><div class="stat-val" id="lbClk">08:00</div><div class="stat-sub" id="lbMsg">Prêt</div></div>
-    <button class="btn-action" id="lbBtn" onclick="toggleLabo()">▶ Lancer le bain</button>`;
-}
-
-// --- BOUCLES DES 5 OUTILS CAMÉRA & CAPTEURS ---
-let camEv = 12, camOverlayMode = 'spot', camFocFrame = 24;
-
-function loopCamMeter() {
-  const video = document.getElementById('camVideo');
-  const ov = document.getElementById('camOverlay');
-  if (!ov) return;
-
-  const ctx = ov.getContext('2d');
-  ctx.clearRect(0, 0, ov.width, ov.height);
-
-  const hasVideo = video && video.readyState >= 2;
-  if (hasVideo || capturedPhotoImg) {
-    if (!hasVideo && capturedPhotoImg) {
-      drawCoverImage(ctx, capturedPhotoImg, ov.width, ov.height);
-    }
-    const tmp = document.createElement('canvas'); tmp.width = 40; tmp.height = 30;
-    const tctx = tmp.getContext('2d');
-    if (hasVideo) tctx.drawImage(video, 0, 0, 40, 30);
-    else tctx.drawImage(capturedPhotoImg, 0, 0, 40, 30);
-
-    const data = tctx.getImageData(12, 9, 16, 12).data;
-    let lumSum = 0;
-    for (let i = 0; i < data.length; i += 4) lumSum += (0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2]);
-    const avgLum = Math.max(1, lumSum / (data.length / 4));
-    camEv = Math.max(2, Math.min(17, 6 + Math.log2(avgLum) * 1.35));
-  }
-
-  drawCompositionGrid(ctx, ov.width, ov.height, camOverlayMode, 'tl');
-
-  if (camFocFrame > 24) {
-    const ratio = 24 / camFocFrame;
-    const fw = ov.width * ratio, fh = ov.height * ratio;
-    const fx = (ov.width - fw) / 2, fy = (ov.height - fh) / 2;
-    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5; ctx.strokeRect(fx, fy, fw, fh);
-    ctx.fillStyle = '#10b981'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(`Cadre ${camFocFrame} mm`, fx + 6, fy + 15);
-  }
-  updateCamMeter();
-}
-
-function updateCamMeter() {
-  const N = parseFloat(document.getElementById('camN').value);
-  const iso = parseFloat(document.getElementById('camIso').value);
-  const evEff = camEv + Math.log2(iso / 100);
-  const t = (N * N) / Math.pow(2, evEff);
-  const spdTxt = t < 1 ? `1/${Math.max(2, Math.round(1 / t))} s` : `${t.toFixed(1)} s`;
-  document.getElementById('camEvTxt').textContent = `EV ${camEv.toFixed(1)}`;
-  document.getElementById('camExposureVal').textContent = `f/${N} • ${spdTxt} • ISO ${iso}`;
-}
-
-function loopArSun() {
-  const c = document.getElementById('arCanvas'); if (!c) return;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 420, 260);
-  if (!camStream) {
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, 420, 260);
-  }
-
-  const horizonY = 150 + (devicePitch * 2.5);
-  ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, horizonY); ctx.lineTo(420, horizonY); ctx.stroke();
-  ctx.fillStyle = '#10b981'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('Horizon 0°', 8, horizonY - 5);
-
-  const mode = document.getElementById('arHour').value;
-  const targetAz = mode === 'sunrise' ? 110 : mode === 'sunset' ? 250 : mode === 'milky' ? 180 : ((new Date().getHours() * 15 + 180) % 360);
-  const targetAlt = mode === 'sunrise' || mode === 'sunset' ? 6 : mode === 'milky' ? 22 : 28;
-
-  const diffAz = ((targetAz - deviceHeading + 540) % 360) - 180;
-  const fovH = 65;
-  const pxX = 210 + (diffAz / fovH) * 420;
-  const pxY = horizonY - (targetAlt * 2.5);
-
-  ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 0, 420, 30);
-  ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(`Cap: ${Math.round(deviceHeading)}° | Cible: ${targetAz}° (Hauteur ${targetAlt}°)`, 210, 19);
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(210, 130, 22, 0, Math.PI*2); ctx.stroke();
-
-  if (pxX >= -20 && pxX <= 440) {
-    const drawY = Math.max(42, Math.min(235, pxY));
-    ctx.beginPath(); ctx.arc(pxX, drawY, 17, 0, Math.PI*2);
-    ctx.fillStyle = mode === 'milky' ? '#6366f1' : '#f59e0b';
-    ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
-    ctx.fillText(mode === 'milky' ? '🌌 Voie Lactée' : '☀️ Soleil', pxX, drawY - 23);
+  // Bouton retour niveau parent
+  const backLevelBtn = document.getElementById('backLevelBtn');
+  if (item.parentId) {
+    backLevelBtn.style.display = 'inline-block';
+    backLevelBtn.textContent = item.level === 'fiche' ? '↑ Thème' : '↑ Sommaire';
   } else {
-    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(90, 112, 240, 34);
-    ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(diffAz > 0 ? 'Tournez vers la DROITE ➔' : '⬅ Tournez vers la GAUCHE', 210, 134);
-  }
-  document.getElementById('arReadout').textContent = `Cap ${Math.round(deviceHeading)}° • Écart ${Math.round(diffAz)}°`;
-}
-
-function loopCamLevel() {
-  const c = document.getElementById('lvlCanvas'); if (!c) return;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 420, 260);
-  if (!camStream) {
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, 420, 260);
+    backLevelBtn.style.display = 'none';
   }
 
-  const isFlat = Math.abs(deviceRoll) < 0.8;
-  const col = isFlat ? '#10b981' : '#f59e0b';
+  document.getElementById('viewerTitle').textContent = item.title;
+  document.getElementById('viewerSub').textContent = item.desc;
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(40, 130); ctx.lineTo(380, 130); ctx.stroke();
-
-  ctx.save();
-  ctx.translate(210, 130);
-  ctx.rotate((-deviceRoll * Math.PI) / 180);
-  ctx.strokeStyle = col; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(-145, 0); ctx.lineTo(145, 0); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
-  ctx.restore();
-
-  document.getElementById('lvlRollVal').textContent = `${deviceRoll.toFixed(1)}° ${isFlat ? '✅' : ''}`;
-  document.getElementById('lvlPitchVal').textContent = `${devicePitch.toFixed(1)}°`;
-}
-
-function loopCamColor() {
-  const video = document.getElementById('colVideo');
-  const c = document.getElementById('colCanvas');
-  if (!c) return;
-
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 420, 260);
-
-  const hasVideo = video && video.readyState >= 2;
-  if (!hasVideo && capturedPhotoImg) {
-    drawCoverImage(ctx, capturedPhotoImg, 420, 260);
-  }
-
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(210, 130, 18, 0, Math.PI*2); ctx.stroke();
-
-  if (hasVideo || capturedPhotoImg) {
-    const tmp = document.createElement('canvas'); tmp.width = 20; tmp.height = 20;
-    const tctx = tmp.getContext('2d');
-    if (hasVideo) tctx.drawImage(video, 0, 0, 20, 20);
-    else tctx.drawImage(capturedPhotoImg, 0, 0, 20, 20);
-
-    const p = tctx.getImageData(9, 9, 2, 2).data;
-    const r = p[0], g = p[1], b = p[2];
-    const hex = '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const compHex = '#' + [255 - r, 255 - g, 255 - b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
-
-    document.getElementById('colPickedVal').textContent = hex;
-    document.getElementById('colSwatch1').style.background = hex;
-    document.getElementById('colCompVal').textContent = compHex;
-    document.getElementById('colSwatch2').style.background = compHex;
-  }
-}
-
-// --- LOGIQUE GUIDES COMPOSITION ---
-let compoMode = 'thirds', spiralCorner = 'tl';
-
-function setCompoMode(m, el) {
-  compoMode = m;
-  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-  document.getElementById('spiralOpt').style.display = (m === 'spiral') ? 'block' : 'none';
-  const tips = {
-    thirds: 'Placez l’horizon sur une ligne horizontale et le sujet principal sur l’un des 4 points forts.',
-    spiral: 'Guidez le regard depuis le bord extérieur jusqu’à l’œil de la spirale de Fibonacci.',
-    golden: 'Grille harmonique resserrée (ratio 1,618) idéale pour le portrait et l’architecture.',
-    triangles: 'Idéal pour les scènes dynamiques avec lignes obliques (routes, crêtes, action).',
-    diag: 'Utilisez les diagonales pour créer de la profondeur et le centre pour la symétrie pure.'
+  // Image Drive avec fallback
+  const imgEl = document.getElementById('mainImage');
+  imgEl.onerror = function() {
+    this.onerror = null;
+    this.src = 'https://lh3.googleusercontent.com/d/' + item.imageId + '=w2000';
   };
-  document.getElementById('compoTip').textContent = tips[m];
-  drawCompo();
-}
+  imgEl.src = driveImg(item.imageId);
 
-function setSpiralCorner(corner, el) {
-  spiralCorner = corner;
-  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-  drawCompo();
-}
+  // Bannière & flèches latérales
+  document.getElementById('topBanner').style.display = item.zones.length > 0 ? 'block' : 'none';
+  const hasSiblings = item.siblings && item.siblings.length > 1;
+  document.getElementById('prevBtn').style.display = hasSiblings ? 'block' : 'none';
+  document.getElementById('nextBtn').style.display = hasSiblings ? 'block' : 'none';
+  document.getElementById('swipeHint').style.visibility = hasSiblings ? 'visible' : 'hidden';
 
-function drawCompo() {
-  const c = document.getElementById('cpCan'); if (!c) return;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 420, 260);
-  if (capturedPhotoImg) {
-    drawCoverImage(ctx, capturedPhotoImg, 420, 260);
-  } else if (!camStream) {
-    ctx.fillStyle = currentTheme === 'night' ? '#070101' : currentTheme === 'highkey' ? '#f1f5f9' : '#0e1015';
-    ctx.fillRect(0, 0, 420, 260);
-  }
-  drawCompositionGrid(ctx, 420, 260, compoMode, spiralCorner);
-}
+  // Zones cliquables SVG
+  const svg = document.getElementById('overlay');
+  svg.innerHTML = '';
+  item.zones.forEach(zone => {
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', zone.x);
+    rect.setAttribute('y', zone.y);
+    rect.setAttribute('width', zone.w);
+    rect.setAttribute('height', zone.h);
+    rect.setAttribute('rx', '1');
+    rect.setAttribute('class', 'hotspot');
 
-// --- AUTRES OUTILS INTERACTIFS ---
-function calcEphem() {
-  const dStr = document.getElementById('epDate').value;
-  const d = dStr ? new Date(dStr + 'T12:00:00') : new Date();
-  const [lat, lon] = document.getElementById('epLoc').value.split(',').map(Number);
-  const start = new Date(d.getFullYear(), 0, 0);
-  const doy = Math.floor((d - start) / 86400000);
-  const decl = 23.44 * Math.sin(((360 / 365) * (doy - 81)) * Math.PI / 180) * Math.PI / 180;
-  const latR = lat * Math.PI / 180;
-  const ha = Math.acos(Math.max(-1, Math.min(1, -Math.tan(latR) * Math.tan(decl)))) * 180 / Math.PI;
-  const tzOffset = (d.getMonth() >= 3 && d.getMonth() <= 9) ? 2 : 1;
-  const noon = 12 + tzOffset - (lon / 15);
-  const rise = noon - ha / 15;
-  const set = noon + ha / 15;
-  const fmtH = h => {
-    const hh = ((Math.floor(h) % 24) + 24) % 24;
-    const mm = Math.floor((h - Math.floor(h)) * 60);
-    return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-  };
-  document.getElementById('epRise').textContent = fmtH(rise);
-  document.getElementById('epSet').textContent = fmtH(set);
-  document.getElementById('epGoldM').textContent = `Dorée : ${fmtH(rise)} – ${fmtH(rise + 0.75)}`;
-  document.getElementById('epGoldE').textContent = `Dorée : ${fmtH(set - 0.75)} – ${fmtH(set)}`;
-  document.getElementById('epBlue').textContent = `${fmtH(set + 0.1)} – ${fmtH(set + 0.55)}`;
-  document.getElementById('epAstro').textContent = `Nuit noire astro dès ${fmtH(set + 1.55)}`;
-}
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = zone.label;
+    rect.appendChild(title);
 
-function renderDofTable() {
-  const coc = parseFloat(document.getElementById('dtCoc').value);
-  const s = (parseFloat(document.getElementById('dtDist').value) || 3) * 1000;
-  const focals = [24, 35, 50, 85, 135];
-  const fstops = [2.8, 5.6, 8, 11];
-  let html = '<table class="matrix"><tr><th>Focale</th>' + fstops.map(n => `<th>f/${n}</th>`).join('') + '</tr>';
-  focals.forEach(f => {
-    html += `<tr><td><strong>${f}mm</strong></td>`;
-    fstops.forEach(n => {
-      const H = (f * f) / (n * coc);
-      const near = (s * H) / (H + s);
-      const far = H <= s ? Infinity : (s * H) / (H - s);
-      const dof = far === Infinity ? '∞' : fmtM((far - near) / 1000);
-      html += `<td>H:${fmtM(H/1000)}<br><small>PdC:${dof}</small></td>`;
-    });
-    html += '</tr>';
-  });
-  html += '</table>';
-  document.getElementById('dtGrid').innerHTML = html;
-}
-
-function openTorch(col) {
-  const ov = document.getElementById('torchOverlay');
-  ov.style.background = col;
-  ov.style.display = 'flex';
-}
-function closeTorch() { document.getElementById('torchOverlay').style.display = 'none'; }
-
-function saveNote() {
-  localStorage.setItem('image2000_field_notes', document.getElementById('npTxt').value);
-  document.getElementById('npMsg').textContent = '✅ Mémo enregistré hors ligne sur ce téléphone';
-}
-
-let ndSec = 8, ndRem = 8, ndInt = null;
-function calcNdCustom() {
-  const b = parseFloat(document.getElementById('ndBase').value);
-  let s = 0; document.querySelectorAll('#ndChips .chip.selected').forEach(c => s += parseInt(c.dataset.s));
-  ndSec = b * Math.pow(2, s); ndRem = Math.max(1, Math.round(ndSec));
-  document.getElementById('ndVal').textContent = ndSec < 1 ? `1/${Math.round(1/ndSec)} s` : `${ndSec.toFixed(1)} s`;
-  document.getElementById('ndClk').textContent = `${String(Math.floor(ndRem/60)).padStart(2,'0')}:${String(ndRem%60).padStart(2,'0')}`;
-}
-function startNdClk() {
-  const btn = document.getElementById('ndBtn');
-  if (ndInt) { clearInterval(ndInt); ndInt = null; btn.textContent = '▶ Reprendre'; return; }
-  btn.textContent = '⏸ Pause';
-  ndInt = setInterval(() => {
-    ndRem--;
-    document.getElementById('ndClk').textContent = `${String(Math.floor(ndRem/60)).padStart(2,'0')}:${String(ndRem%60).padStart(2,'0')}`;
-    if (ndRem <= 0) { clearInterval(ndInt); ndInt = null; btn.textContent = '▶ Redémarrer'; beep(); }
-  }, 1000);
-}
-function beep() { try { const c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); setTimeout(() => o.stop(), 400); } catch(e){} }
-
-function calcMoonCustom() {
-  const c = document.getElementById('mnCan'); if (!c) return;
-  const w = parseFloat(document.getElementById('mnSen').value), h = w * 2/3;
-  const f = Math.max(10, parseFloat(document.getElementById('mnFoc').value) || 500);
-  const mm = f * 0.009076;
-  document.getElementById('mnMm').textContent = `${mm.toFixed(2)} mm`;
-  document.getElementById('mnPct').textContent = `${((mm / h) * 100).toFixed(1)} % de la hauteur du cadre`;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = currentTheme === 'night' ? '#070101' : currentTheme === 'highkey' ? '#e2e8f0' : '#0b0f19';
-  ctx.fillRect(0,0,420,150);
-  ctx.strokeStyle = currentTheme === 'night' ? '#7f1d1d' : currentTheme === 'highkey' ? '#475569' : '#6b7280';
-  ctx.strokeRect(105, 5, 210, 140);
-  const r = Math.max(2, (mm / h) * 70);
-  ctx.beginPath(); ctx.arc(210, 75, Math.min(r, 65), 0, Math.PI*2);
-  ctx.fillStyle = currentTheme === 'night' ? '#ef4444' : currentTheme === 'highkey' ? '#0055a5' : '#fde68a';
-  ctx.fill();
-}
-
-let stItems = [{l:'Sujet',x:210,y:80,c:'#10b981'},{l:'Boîtier',x:210,y:210,c:'#94a3b8'},{l:'Softbox',x:110,y:130,c:'#f59e0b'}], dragI = -1;
-function addSt(l) { stItems.push({l,x:210,y:145,c:'#f59e0b'}); drawSt(); }
-function resetSt() { stItems = [{l:'Sujet',x:210,y:80,c:'#10b981'},{l:'Boîtier',x:210,y:210,c:'#94a3b8'},{l:'Softbox',x:110,y:130,c:'#f59e0b'}]; drawSt(); }
-function drawSt() {
-  const c = document.getElementById('stCan'); if (!c) return;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = currentTheme === 'night' ? '#070101' : currentTheme === 'highkey' ? '#f8fafc' : '#0e1015';
-  ctx.fillRect(0,0,420,250);
-  ctx.strokeStyle = currentTheme === 'night' ? 'rgba(239,68,68,0.3)' : currentTheme === 'highkey' ? 'rgba(15,23,42,0.2)' : 'rgba(255,255,255,0.2)';
-  ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(80,25); ctx.lineTo(340,25); ctx.stroke();
-  stItems.forEach(it => {
-    const col = currentTheme === 'night' ? '#ef4444' : (currentTheme === 'highkey' && it.l === 'Boîtier' ? '#0f172a' : it.c);
-    ctx.beginPath(); ctx.arc(it.x, it.y, 21, 0, Math.PI*2);
-    ctx.fillStyle = currentTheme === 'highkey' ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)';
-    ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
-    ctx.fillStyle = col; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(it.l, it.x, it.y+4);
+    rect.onclick = () => openItemById(zone.targetItemId);
+    svg.appendChild(rect);
   });
 }
-function dlSt() { const a = document.createElement('a'); a.download = 'schema-studio.png'; a.href = document.getElementById('stCan').toDataURL(); a.click(); }
 
-function drawFocusChart() {
-  const c = document.getElementById('fcCan'); if (!c) return;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = currentTheme === 'night' ? '#1a0303' : '#ffffff'; ctx.fillRect(0,0,420,220);
-  const ink = currentTheme === 'night' ? '#ef4444' : '#111827';
-  ctx.strokeStyle = ink; ctx.fillStyle = ink;
-  for (let i = -5; i <= 5; i++) {
-    const y = 110 + i * 18;
-    ctx.lineWidth = i === 0 ? 4 : 1.5;
-    ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(360, y); ctx.stroke();
-    ctx.font = i === 0 ? 'bold 12px sans-serif' : '10px sans-serif';
-    ctx.fillText(i === 0 ? '0 (FOCUS)' : (i > 0 ? `+${i} cm` : `${i} cm`), 10, y + 4);
-  }
+function navigateSibling(direction) {
+  if (!activeItem || !activeItem.siblings || activeItem.siblings.length < 2) return;
+  const idx = activeItem.siblings.indexOf(activeItem.id);
+  if (idx === -1) return;
+  const nextIdx = (idx + direction + activeItem.siblings.length) % activeItem.siblings.length;
+  openItemById(activeItem.siblings[nextIdx]);
 }
 
-function runImgInspect(file) {
-  if (!file) return;
-  const img = new Image();
-  img.onload = () => {
-    document.getElementById('iDim').textContent = `${img.width} × ${img.height} px • ${(file.size/1024).toFixed(0)} Ko`;
-    const c = document.getElementById('histCan'); c.style.display = 'block';
-    const ctx = c.getContext('2d');
-    const tmp = document.createElement('canvas'); tmp.width = 200; tmp.height = 133;
-    const tctx = tmp.getContext('2d'); tctx.drawImage(img, 0, 0, 200, 133);
-    const data = tctx.getImageData(0,0,200,133).data;
-    const r = new Array(256).fill(0), g = new Array(256).fill(0), b = new Array(256).fill(0);
-    let clipped = 0;
-    for (let i=0; i<data.length; i+=4) {
-      r[data[i]]++; g[data[i+1]]++; b[data[i+2]]++;
-      if (data[i]===255 && data[i+1]===255 && data[i+2]===255) clipped++;
+// =========================================================================
+// SWIPE TACTILE & MODALE DE ZOOM PLEIN ÉCRAN
+// =========================================================================
+(function initSwipe() {
+  const container = document.getElementById('viewerContainer');
+  let startX = 0, startY = 0, multi = false;
+  container.addEventListener('touchstart', e => {
+    if (e.touches.length > 1) { multi = true; return; }
+    multi = false;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  container.addEventListener('touchend', e => {
+    if (multi || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      navigateSibling(dx < 0 ? 1 : -1);
     }
-    const max = Math.max(...r, ...g, ...b, 1);
-    ctx.fillStyle = '#0e1015'; ctx.fillRect(0,0,420,130);
-    [[r,'rgba(239,68,68,0.6)'],[g,'rgba(16,185,129,0.6)'],[b,'rgba(59,130,246,0.6)']].forEach(([arr, col]) => {
-      ctx.strokeStyle = col; ctx.beginPath();
-      for (let x=0; x<256; x++) {
-        const px = (x/255)*420, py = 125 - (arr[x]/max)*115;
-        x===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+  }, { passive: true });
+})();
+
+let zoomScale = 1, zoomX = 0, zoomY = 0;
+function updateZoomTransform() {
+  document.getElementById('zoomImage').style.transform = `translate(${zoomX}px, ${zoomY}px) scale(${zoomScale})`;
+  document.getElementById('zoomLevelBadge').textContent = Math.round(zoomScale * 100) + '%';
+}
+function openZoomModal() {
+  const mainImg = document.getElementById('mainImage');
+  if (!mainImg || !mainImg.src) return;
+  document.getElementById('zoomImage').src = mainImg.src;
+  document.getElementById('zoomTitle').textContent = activeItem ? activeItem.title : 'Fiche technique';
+  resetZoom();
+  document.getElementById('zoomModal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeZoomModal() {
+  document.getElementById('zoomModal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+function changeZoom(delta) {
+  zoomScale = Math.min(4, Math.max(1, +(zoomScale + delta).toFixed(2)));
+  if (zoomScale === 1) { zoomX = 0; zoomY = 0; }
+  updateZoomTransform();
+}
+function resetZoom() {
+  zoomScale = 1; zoomX = 0; zoomY = 0;
+  updateZoomTransform();
+}
+(function initZoomGestures() {
+  const vp = document.getElementById('zoomViewport');
+  let drag = false, sx = 0, sy = 0, pDist = 0, pScale = 1, lastTap = 0;
+  vp.addEventListener('dblclick', () => {
+    if (zoomScale > 1) resetZoom(); else { zoomScale = 2; updateZoomTransform(); }
+  });
+  vp.addEventListener('wheel', e => { e.preventDefault(); changeZoom(e.deltaY < 0 ? 0.25 : -0.25); }, { passive: false });
+  vp.addEventListener('mousedown', e => { if (zoomScale > 1) { drag = true; sx = e.clientX - zoomX; sy = e.clientY - zoomY; } });
+  window.addEventListener('mousemove', e => { if (drag) { zoomX = e.clientX - sx; zoomY = e.clientY - sy; updateZoomTransform(); } });
+  window.addEventListener('mouseup', () => drag = false);
+  vp.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      drag = false;
+      pDist = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+      pScale = zoomScale;
+    } else if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTap < 280) {
+        if (zoomScale > 1) resetZoom(); else { zoomScale = 2; updateZoomTransform(); }
+        lastTap = 0; return;
       }
-      ctx.stroke();
-    });
-    document.getElementById('iAdv').textContent = `Hautes lumières écrêtées : ${((clipped/(200*133))*100).toFixed(1)}%`;
-  };
-  img.src = URL.createObjectURL(file);
+      lastTap = now;
+      if (zoomScale > 1) { drag = true; sx = e.touches[0].clientX - zoomX; sy = e.touches[0].clientY - zoomY; }
+    }
+  }, { passive: true });
+  vp.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pDist > 0) {
+      e.preventDefault();
+      const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+      zoomScale = Math.min(4, Math.max(1, +(pScale * (d / pDist)).toFixed(2)));
+      if (zoomScale === 1) { zoomX = 0; zoomY = 0; }
+      updateZoomTransform();
+    } else if (e.touches.length === 1 && drag && zoomScale > 1) {
+      e.preventDefault();
+      zoomX = e.touches[0].clientX - sx;
+      zoomY = e.touches[0].clientY - sy;
+      updateZoomTransform();
+    }
+  }, { passive: false });
+  vp.addEventListener('touchend', () => { drag = false; pDist = 0; });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoomModal(); });
+})();
 
-  const rd = new FileReader();
-  rd.onload = e => {
-    const u = new Uint8Array(e.target.result); let s = '';
-    for (let i=0; i<Math.min(u.length, 65536); i++) if (u[i]>=32 && u[i]<=126) s += String.fromCharCode(u[i]);
-    document.getElementById('iProf').textContent = s.includes('Adobe RGB') ? 'Adobe RGB (1998)' : s.includes('Display P3') ? 'Display P3' : 'sRGB (Standard)';
-    document.getElementById('imgInfo').style.display = 'block';
-  };
-  rd.readAsArrayBuffer(file);
+// =========================================================================
+// PRÉCHARGEMENT HORS-LIGNE & SYNCHRO JSONP GOOGLE APPS SCRIPT
+// =========================================================================
+async function preloadAllImagesOffline() {
+  if (isPreloadingOffline || !CATALOGS) return;
+  const ids = Array.from(new Set(ALL_ITEMS.map(i => i.imageId).filter(Boolean)));
+  const total = ids.length;
+  if (!total) return;
+
+  isPreloadingOffline = true;
+  const btn = document.getElementById('offlineBtn');
+  const bar = document.getElementById('offlineBar');
+  const txt = document.getElementById('offlineStatusText');
+  const cnt = document.getElementById('offlineCounter');
+  const fill = document.getElementById('offlineProgressFill');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Cache...';
+  bar.style.display = 'block';
+  fill.style.width = '0%';
+
+  let done = 0;
+  const cache = ('caches' in window) ? await caches.open(CACHE_NAME) : null;
+
+  for (let i = 0; i < ids.length; i += 5) {
+    await Promise.all(ids.slice(i, i + 5).map(async id => {
+      try {
+        const u = driveImg(id);
+        if (cache && !(await cache.match(u))) {
+          const res = await fetch(u, { mode: 'no-cors' });
+          if (res) await cache.put(u, res.clone());
+        }
+      } catch (e) {}
+      done++;
+      const pct = Math.round((done / total) * 100);
+      cnt.textContent = `${done} / ${total} (${pct}%)`;
+      fill.style.width = pct + '%';
+    }));
+  }
+
+  isPreloadingOffline = false;
+  btn.disabled = false;
+  btn.textContent = '✅ Hors-ligne';
+  txt.textContent = `Toutes les fiches (${total}) sont disponibles hors-ligne !`;
+  setTimeout(() => { bar.style.display = 'none'; }, 4000);
 }
 
-let lbInt = null, lbRem = 480;
-function toggleLabo() {
-  const btn = document.getElementById('lbBtn');
-  if (lbInt) { clearInterval(lbInt); lbInt = null; btn.textContent = '▶ Reprendre'; return; }
-  lbRem = parseInt(document.getElementById('lbMin').value) * 60;
-  const ag = parseInt(document.getElementById('lbAg').value);
-  btn.textContent = '⏸ Stop';
-  lbInt = setInterval(() => {
-    lbRem--;
-    document.getElementById('lbClk').textContent = `${String(Math.floor(lbRem/60)).padStart(2,'0')}:${String(lbRem%60).padStart(2,'0')}`;
-    if (lbRem > 0 && lbRem % ag === 0) { document.getElementById('lbMsg').textContent = '🔄 AGITER LA CUVE (5 sec) !'; beep(); }
-    if (lbRem <= 0) { clearInterval(lbInt); lbInt = null; document.getElementById('lbMsg').textContent = '✅ Bain terminé !'; beep(); }
-  }, 1000);
+function fetchJsonpFromGas(url) {
+  return new Promise((resolve, reject) => {
+    const cb = 'gasJsonpCallback_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    const script = document.createElement('script');
+    let done = false;
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+    };
+    const timer = setTimeout(() => {
+      if (!done) { done = true; cleanup(); reject(new Error('Timeout')); }
+    }, 15000);
+    window[cb] = data => {
+      if (!done) { done = true; clearTimeout(timer); cleanup(); resolve(data); }
+    };
+    script.onerror = () => {
+      if (!done) { done = true; clearTimeout(timer); cleanup(); reject(new Error('Erreur script')); }
+    };
+    script.src = url + (url.includes('?') ? '&' : '?') + 'action=api&callback=' + cb;
+    document.body.appendChild(script);
+  });
 }
 
-function initCustom(type) {
-  if (type === 'camMeter') { loopCamMeter(); }
-  if (type === 'arSun') { loopArSun(); }
-  if (type === 'camLevel') { loopCamLevel(); }
-  if (type === 'camColor') { loopCamColor(); }
-  if (type === 'ephem') { document.getElementById('epDate').valueAsDate = new Date(); calcEphem(); }
-  if (type === 'dofTable') renderDofTable();
-  if (type === 'compo') drawCompo();
-  if (type === 'notepad') document.getElementById('npTxt').value = localStorage.getItem('image2000_field_notes') || '';
-  if (type === 'nd') calcNdCustom();
-  if (type === 'moon') calcMoonCustom();
-  if (type === 'focusChart') drawFocusChart();
-  if (type === 'studio') {
-    drawSt();
-    const c = document.getElementById('stCan');
-    c.onpointerdown = e => {
-      const r = c.getBoundingClientRect(), x = (e.clientX - r.left)*(420/r.width), y = (e.clientY - r.top)*(250/r.height);
-      dragI = stItems.findIndex(it => Math.hypot(it.x-x, it.y-y) < 26);
-    };
-    c.onpointermove = e => {
-      if (dragI < 0) return;
-      const r = c.getBoundingClientRect();
-      stItems[dragI].x = Math.max(22, Math.min(398, (e.clientX - r.left)*(420/r.width)));
-      stItems[dragI].y = Math.max(22, Math.min(228, (e.clientY - r.top)*(250/r.height)));
-      drawSt();
-    };
-    window.onpointerup = () => dragI = -1;
+async function loadCatalogs(forceRefresh = false) {
+  const syncBtn = document.getElementById('syncBtn');
+  syncBtn.textContent = '↻ Synchro...';
+
+  if (!forceRefresh) {
+    const cached = localStorage.getItem(STORAGE_KEY);
+    if (cached) {
+      try { CATALOGS = JSON.parse(cached); onReady(); } catch (e) {}
+    }
+  }
+
+  try {
+    const json = await fetchJsonpFromGas(GAS_API_URL);
+    if (json && json.status === 'ok' && json.catalogs) {
+      CATALOGS = json.catalogs;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
+      onReady();
+      if (activeItem) openItemById(activeItem.id);
+    }
+  } catch (err) {
+    if (!CATALOGS) {
+      document.getElementById('loaderBox').textContent =
+        "Impossible de joindre Google Sheets. Vérifiez votre connexion Internet.";
+    }
+  } finally {
+    syncBtn.textContent = '↻ Synchro';
+  }
+}
+
+function onReady() {
+  document.getElementById('loaderBox').style.display = 'none';
+  buildAllItems();
+
+  if (!activeItem) {
+    const p = (new URLSearchParams(window.location.search).get('page') || '').toLowerCase();
+    if (p === 'meteo' || p === 'mementos') {
+      openItemById(`${p}:0-0`);
+      return;
+    }
+    document.getElementById('homeView').style.display = 'block';
+    renderHome();
   }
 }
 
 setTheme(currentTheme);
-renderHome();
+loadCatalogs(false);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
