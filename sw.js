@@ -1,11 +1,11 @@
-const CACHE_NAME = 'outils-photo-i2k-v2';
+const CACHE_NAME = 'outils-photo-i2k-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './guide.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './icon-boite-192.png',
+  './icon-boite-512.png'
 ];
 
 self.addEventListener('install', (event) => {
